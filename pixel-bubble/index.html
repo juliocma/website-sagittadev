@@ -1,20 +1,129 @@
 <!doctype html>
-<html lang="en">
-
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/pixel-bubble/favicon.ico" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>bubble-pixel-text</title>
-  <script type="module" crossorigin src="/pixel-bubble/assets/index-DAH3HbuL.js"></script>
-  <link rel="stylesheet" crossorigin href="/pixel-bubble/assets/index-CYWqHW9L.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <link rel="icon" href="./favicon.ico">
+  <link rel="stylesheet" href="./assets/pixel-bubble.css">
+  <script type="module" src="./assets/pixel-bubble.js"></script>
+  <title>Gerador de Balão Pixel Art</title>
 </head>
-
 <body>
-  <div id="root"></div>
-</body>
+  <main>
+    <header class="page-heading">
+      <span class="brand-icon" aria-hidden="true"></span>
+      <h1>Gerador de Balão <span>Pixel Art</span></h1>
+    </header>
 
+    <div class="workspace">
+      <section class="card" aria-labelledby="editor-title">
+        <div class="card-heading">
+          <h2 id="editor-title">Diálogo</h2>
+        </div>
+        <div class="toolbar" role="group" aria-label="Formatação do diálogo">
+          <div class="tool-group" role="group" aria-label="Histórico">
+            <button type="button" data-action="undo" aria-label="Desfazer" title="Desfazer (Ctrl+Z)">↶</button>
+            <button type="button" data-action="redo" aria-label="Refazer" title="Refazer (Ctrl+Y)">↷</button>
+          </div>
+          <div class="tool-group" role="group" aria-label="Estilo do texto">
+            <button type="button" data-mark="bold" aria-label="Negrito" title="Negrito (Ctrl+B)" aria-pressed="false"><b>N</b></button>
+            <button type="button" data-mark="italic" aria-label="Itálico" title="Itálico (Ctrl+I)" aria-pressed="false"><i>I</i></button>
+            <button type="button" data-mark="underline" aria-label="Sublinhado" title="Sublinhado (Ctrl+U)" aria-pressed="false"><u>S</u></button>
+            <button type="button" data-mark="strike" aria-label="Tachado" title="Tachado" aria-pressed="false"><s>T</s></button>
+            <label class="color-tool" title="Cor do trecho">
+              <span aria-hidden="true">A</span>
+              <input type="color" id="selection-color" aria-label="Cor do trecho" value="#000000">
+            </label>
+          </div>
+          <div class="tool-group" role="group" aria-label="Alinhamento">
+            <button type="button" data-align="left" aria-label="Alinhar à esquerda" title="Alinhar à esquerda" aria-pressed="true"><span class="align-icon" aria-hidden="true"></span></button>
+            <button type="button" data-align="center" aria-label="Centralizar" title="Centralizar" aria-pressed="false"><span class="align-icon" aria-hidden="true"></span></button>
+            <button type="button" data-align="right" aria-label="Alinhar à direita" title="Alinhar à direita" aria-pressed="false"><span class="align-icon" aria-hidden="true"></span></button>
+          </div>
+          <div class="tool-group">
+            <button type="button" data-action="clear" aria-label="Limpar formatação" title="Limpar formatação"><span class="clear-icon" aria-hidden="true">Tₓ</span></button>
+          </div>
+        </div>
+        <div class="document">
+          <div id="dialogue" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="editor-title" aria-describedby="editor-help" spellcheck="false" data-placeholder="Digite seu diálogo…"></div>
+        </div>
+        <p class="editor-help" id="editor-help">Selecione um trecho para formatá-lo. O alinhamento vale para o parágrafo.</p>
+      </section>
+
+      <section class="card preview" aria-labelledby="preview-title">
+        <div class="card-heading">
+          <h2 id="preview-title">Prévia</h2>
+          <output id="dimensions" aria-label="Dimensões da imagem">—</output>
+        </div>
+        <div class="preview-stage">
+          <div class="preview-content">
+            <canvas id="bubble" role="img" aria-label="Prévia do balão de diálogo" hidden></canvas>
+            <p id="preview-status" role="status">Carregando a prévia…</p>
+          </div>
+        </div>
+        <div class="preview-footer">
+          <label for="zoomLevel">Zoom
+            <select id="zoomLevel">
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+              <option value="3">3×</option>
+            </select>
+          </label>
+          <button class="download" id="download" type="button" disabled>Baixar PNG</button>
+        </div>
+      </section>
+
+      <section class="card settings" aria-labelledby="settings-title">
+        <div class="card-heading">
+          <h2 id="settings-title">Configurações do balão</h2>
+        </div>
+        <div class="settings-grid">
+          <fieldset>
+            <legend>Layout</legend>
+            <label for="bubbleType">Tipo
+              <select id="bubbleType">
+                <option value="speech">Fala</option>
+                <option value="thought">Pensamento</option>
+              </select>
+            </label>
+            <label for="position">Posição da cauda
+              <select id="position">
+                <option value="top-left">Acima, à esquerda</option>
+                <option value="top-right">Acima, à direita</option>
+                <option value="right-top">À direita, em cima</option>
+                <option value="right-bottom">À direita, embaixo</option>
+                <option value="bottom-left">Abaixo, à esquerda</option>
+                <option value="bottom-right">Abaixo, à direita</option>
+                <option value="left-top">À esquerda, em cima</option>
+                <option value="left-bottom">À esquerda, embaixo</option>
+              </select>
+            </label>
+          </fieldset>
+          <fieldset class="colors">
+            <legend>Cores</legend>
+            <label for="bgColor">Fundo <input type="color" id="bgColor"></label>
+            <label for="borderColor">Borda <input type="color" id="borderColor"></label>
+            <label for="textColor">Texto padrão <input type="color" id="textColor"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Sombra</legend>
+            <label class="checkbox" for="shadow"><input id="shadow" type="checkbox"> Ativar sombra</label>
+            <div class="shadow-controls">
+              <label for="shadowStrength">Força <output id="strength-value" for="shadowStrength"></output>
+                <input type="range" id="shadowStrength" min="0" max="100">
+              </label>
+              <label for="shadowOffsetX">Eixo X <output id="x-value" for="shadowOffsetX"></output>
+                <input type="range" id="shadowOffsetX" min="-5" max="5">
+              </label>
+              <label for="shadowOffsetY">Eixo Y <output id="y-value" for="shadowOffsetY"></output>
+                <input type="range" id="shadowOffsetY" min="-5" max="5">
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
 </html>
