@@ -1,1191 +1,1573 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Terraria Inventory Editor - Deluxe</title>
 
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <link href="styles/andy.css" rel="stylesheet">
+    <link href="styles/andy.css" rel="stylesheet" />
     <script src="libs/html-to-image.min.js"></script>
 
     <style>
-        :root {
-            --bg-color: #1c243c;
-            --container-bg: rgba(28, 32, 56, 0.9);
-            --text-color: #ffffff;
-            --accent-color: #daae3b;
-            --border-color: #3b4b7c;
-            --row-hover: #2c3a63;
-            --fav-color: #ff3b3b;
-            --slot-bg: #141929;
-            --radius: 10px;
-            --table-font-size: 20px;
-            --icon-size: 1.0;
-        }
-
-        body {
-            font-family: 'Andy', 'Segoe UI', Tahoma, sans-serif;
-            font-weight: bold;
-            background: var(--page-bg, #0f1423) url('https://www.transparenttextures.com/patterns/black-thread.png');
-            color: var(--text-color);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .block-panel {
-            width: 100%;
-            max-width: 1000px;
-            box-sizing: border-box;
-            background-color: var(--container-bg);
-            padding: 25px 30px;
-            border-radius: var(--radius);
-            border: 4px solid var(--panel-border, #2d3b68);
-            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 8px 25px rgba(0, 0, 0, 0.7);
-            margin-bottom: 25px;
-        }
-
-        h1 {
-            text-align: center;
-            color: var(--accent-color);
-            font-size: 42px;
-            margin-top: 0;
-            margin-bottom: 20px;
-            text-shadow: 3px 3px 0px #000;
-            letter-spacing: 2px;
-        }
-
-
-        .upload-section {
-            width: 100%;
-        }
-
-        .file-box {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            border: 3px dashed var(--border-color);
-            padding: 35px 15px;
-            border-radius: var(--radius);
-            background-color: var(--slot-bg);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-shadow: 2px 2px 0px #000;
-        }
-
-        .file-box:hover {
-            border-color: var(--accent-color);
-            background-color: #192035;
-        }
-
-        .file-box.loaded {
-            border-color: #00e676;
-            background-color: #122420;
-        }
-
-        input[type="file"] {
-            display: none;
-        }
-
-        .box-title {
-            font-size: 24px;
-            color: var(--accent-color);
-            margin-bottom: 5px;
-        }
-
-        .box-desc {
-            font-size: 16px;
-            color: #aaa;
-        }
-
-        .controls-panel {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-        }
-
-        .controls-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            width: 100%;
-            padding: 14px 0;
-            box-sizing: border-box;
-        }
-
-        .divider {
-            width: 100%;
-            border: none;
-            border-top: 2px dashed var(--border-color);
-            margin: 0;
-        }
-
-        .search-box {
-            flex: 1;
-            min-width: 200px;
-            padding: 12px 15px;
-            box-sizing: border-box;
-            background-color: var(--slot-bg);
-            border: 3px solid var(--border-color);
-            color: var(--text-color);
-            border-radius: var(--radius);
-            font-family: 'Andy', sans-serif;
-            font-size: 22px;
-            font-weight: bold;
-            text-shadow: 1px 1px 0px #000;
-            transition: border-color 0.2s;
-        }
-
-        .search-box:focus {
-            outline: none;
-            border-color: var(--accent-color);
-        }
-
-        .block-config {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 20px;
-            text-shadow: 1px 1px 0px #000;
-        }
-
-        .block-config input {
-            padding: 6px;
-            background-color: var(--slot-bg);
-            border: 2px solid var(--border-color);
-            color: var(--text-color);
-            border-radius: 5px;
-            font-family: 'Andy', sans-serif;
-            font-size: 18px;
-            text-align: center;
-            font-weight: bold;
-        }
-
-        .block-config input[type="number"] {
-            width: 75px;
-        }
-
-        .list-title-input {
-            width: 160px;
-            text-align: left !important;
-        }
-
-        .appearance-row {
-            justify-content: flex-start;
-        }
-
-        .appearance-row .block-config {
-            flex-wrap: wrap;
-        }
-
-        .block-config select {
-            padding: 6px;
-            background-color: var(--slot-bg);
-            border: 2px solid var(--border-color);
-            color: var(--text-color);
-            border-radius: 5px;
-            font: inherit;
-        }
-
-        .block-config input[type="color"] {
-            width: 36px;
-            height: 29px;
-            padding: 2px;
-            cursor: pointer;
-        }
-
-        #listNumberHelp {
-            font-size: 16px;
-        }
-
-        .reset-width-btn {
-            background-color: #3b4b7c;
-            border: 3px solid #232d4b;
-            color: white;
-            padding: 8px 16px;
-            font-family: 'Andy', sans-serif;
-            font-size: 20px;
-            font-weight: bold;
-            border-radius: var(--radius);
-            cursor: pointer;
-            text-shadow: 1px 1px 0px #000;
-            box-shadow: 0 4px 0px #171d31;
-            transition: background 0.1s;
-        }
-
-        .reset-width-btn:hover {
-            background-color: #4b5f9c;
-        }
-
-        .reset-width-btn:active {
-            transform: translateY(4px);
-            box-shadow: none;
-        }
-
-        .add-item-btn {
-            background-color: #2e7d32;
-            border: 3px solid #1b5e20;
-            color: white;
-            padding: 12px 20px;
-            font-family: 'Andy', sans-serif;
-            font-size: 22px;
-            font-weight: bold;
-            border-radius: var(--radius);
-            cursor: pointer;
-            text-shadow: 1px 1px 0px #000;
-            box-shadow: 0 4px 0px #114214;
-            transition: background 0.1s;
-            white-space: nowrap;
-        }
-
-        .star-btn {
-            cursor: pointer;
-            font-size: 28px;
-            color: #444;
-            transition: color 0.1s;
-            user-select: none;
-        }
-
-        .star-btn.active {
-            color: #ffeb3b;
-            text-shadow: 0 0 5px #ffeb3b;
-        }
-
-        .add-item-btn:hover {
-            background-color: #388e3c;
-        }
-
-        .add-item-btn:active {
-            transform: translateY(4px);
-            box-shadow: none;
-        }
-
-        .autocomplete-container {
-            position: relative;
-            flex: 1;
-            min-width: 250px;
-        }
-
-        .autocomplete-dropdown {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            background-color: var(--container-bg);
-            border: 3px solid #2e7d32;
-            border-top: none;
-            border-radius: 0 0 var(--radius) var(--radius);
-            max-height: 250px;
-            overflow-y: auto;
-            z-index: 1000;
-            display: none;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8);
-        }
-
-        .autocomplete-item {
-            padding: 8px 15px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            cursor: pointer;
-            border-bottom: 1px solid var(--border-color);
-            transition: background 0.1s;
-        }
-
-        .autocomplete-item:last-child {
-            border-bottom: none;
-        }
-
-        .autocomplete-item:hover {
-            background-color: var(--row-hover);
-        }
-
-        .auto-icon-wrapper {
-            width: 32px;
-            height: 32px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-shrink: 0;
-        }
-
-        .auto-icon {
-            max-width: 100%;
-            max-height: 100%;
-            width: auto;
-            height: auto;
-            filter: drop-shadow(2px 2px 0px #000);
-            image-rendering: pixelated;
-        }
-
-        .auto-text {
-            flex: 1;
-            font-size: 20px;
-            text-shadow: 1px 1px 0px #000;
-            display: flex;
-            flex-direction: column;
-            line-height: 1.1;
-        }
-
-        .auto-id {
-            color: #8fa3db;
-            font-family: monospace;
-            font-size: 16px;
-        }
-
-        .auto-en {
-            color: #aaa;
-            font-style: italic;
-            font-size: 16px;
-        }
-
-        .column-toggles {
-            width: 100%;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            font-size: 18px;
-            text-shadow: 1px 1px 0px #000;
-        }
-
-        .toggle-title {
-            color: var(--accent-color);
-            align-self: center;
-            font-size: 20px;
-        }
-
-        .options-box {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            user-select: none;
-            cursor: pointer;
-            font-size: 20px;
-        }
-
-        .options-box input[type="checkbox"] {
-            cursor: pointer;
-            width: 18px;
-            height: 18px;
-            accent-color: var(--accent-color);
-            margin: 0;
-        }
-
-        .col-name-input {
-            background-color: rgba(20, 25, 41, 0.6);
-            border: 1px solid var(--border-color);
-            color: var(--text-color);
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-family: 'Andy', sans-serif;
-            font-size: 16px;
-            width: 110px;
-            font-weight: bold;
-            transition: border-color 0.2s;
-        }
-
-        .col-name-input:focus {
-            outline: none;
-            border-color: var(--accent-color);
-            background-color: var(--slot-bg);
-        }
-
-        .control-star {
-            color: #ffeb3b;
-            font-size: 18px;
-            line-height: 1;
-        }
-
-        .controls-bottom-actions {
-            display: flex;
-            flex-direction: row;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .item-counter-text {
-            font-size: 22px;
-            color: #8fa3db;
-            text-shadow: 1px 1px 0px #000;
-            user-select: none;
-        }
-
-        .button-group {
-            display: flex;
-            flex-direction: row;
-            gap: 12px;
-            justify-content: flex-end;
-            flex-wrap: wrap;
-        }
-
-        .print-btn {
-            background-color: #a45224;
-            border: 3px solid #5a2810;
-            color: white;
-            padding: 8px 16px;
-            font-family: 'Andy', sans-serif;
-            font-size: 20px;
-            font-weight: bold;
-            border-radius: var(--radius);
-            cursor: pointer;
-            text-shadow: 1px 1px 0px #000;
-            box-shadow: 0 4px 0px #401a0a;
-            transition: background 0.1s;
-        }
-
-        .print-btn:hover {
-            background-color: #bd5f2b;
-        }
-
-        .print-btn:active {
-            transform: translateY(4px);
-            box-shadow: none;
-        }
-
-        .export-json-btn {
-            background-color: #1976d2;
-            border: 3px solid #0d47a1;
-            color: white;
-            padding: 8px 16px;
-            font-family: 'Andy', sans-serif;
-            font-size: 20px;
-            font-weight: bold;
-            border-radius: var(--radius);
-            cursor: pointer;
-            text-shadow: 1px 1px 0px #000;
-            box-shadow: 0 4px 0px #0a2f6b;
-            transition: background 0.1s;
-        }
-
-        .export-json-btn:hover {
-            background-color: #2196f3;
-        }
-
-        .export-json-btn:active {
-            transform: translateY(4px);
-            box-shadow: none;
-        }
-
-        .undo-btn {
-            background-color: #535a70;
-            border: 3px solid #323745;
-            color: #d1d5db;
-            padding: 8px 16px;
-            font-family: 'Andy', sans-serif;
-            font-size: 20px;
-            font-weight: bold;
-            border-radius: var(--radius);
-            cursor: pointer;
-            text-shadow: 1px 1px 0px #000;
-            box-shadow: 0 4px 0px #21242e;
-            transition: all 0.1s;
-        }
-
-        .undo-btn:hover:not(:disabled) {
-            background-color: #636b85;
-            color: white;
-        }
-
-        .undo-btn:active:not(:disabled) {
-            transform: translateY(4px);
-            box-shadow: none;
-        }
-
-        .undo-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            box-shadow: none;
-            transform: none;
-        }
-
-        .tables-panel {
-            display: block;
-            background: transparent;
-            border: none;
-            box-shadow: none;
-            padding: 0;
-            width: 100%;
-            max-width: 1000px;
-            margin: 0 auto;
-            transition: max-width 0.1s ease;
-            box-sizing: border-box;
-        }
-
-        .table-wrapper {
-            margin-bottom: 32px;
-            background-color: var(--container-bg);
-            padding: 28px 28px;
-            border-radius: var(--radius);
-            border: 4px solid var(--panel-border, #2d3b68);
-            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 8px 25px rgba(0, 0, 0, 0.7);
-        }
-
-
-        .table-title {
-            font-size: 24px;
-            color: var(--accent-color);
-            margin-bottom: 12px;
-            text-shadow: 2px 2px 0px #000;
-            letter-spacing: 1px;
-        }
-
-        .table-rounded-holder {
-            width: 100%;
-            border-radius: var(--radius);
-            overflow: hidden;
-            border: 3px solid var(--border-color);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background-color: var(--slot-bg);
-        }
-
-        th,
-        td {
-            padding: 14px 18px;
-            text-align: left;
-            text-shadow: 2px 2px 0px #000;
-            vertical-align: middle;
-            padding-right: 24px;
-        }
-
-        th {
-            background-color: var(--header-bg, #141a2e);
-            color: var(--accent-color);
-            border-bottom: 3px solid var(--border-color);
-            font-size: calc(var(--table-font-size) + 2px);
-        }
-
-        td {
-            border-bottom: 1px solid var(--border-color);
-            font-size: var(--table-font-size);
-            height: calc(55px * var(--icon-size));
-            box-sizing: border-box;
-        }
-
-        tr:last-child td {
-            border-bottom: none;
-        }
-
-        tr:hover {
-            background-color: var(--row-hover);
-        }
-
-        [contenteditable="true"] {
-            cursor: text;
-        }
-
-        [contenteditable="true"]:focus {
-            background-color: rgba(255, 255, 255, 0.08) !important;
-            outline: none;
-            border-radius: 4px;
-        }
-
-        .delete-btn {
-            color: #ff4a4a;
-            cursor: pointer;
-            font-size: 42px;
-            text-align: center;
-            user-select: none;
-            transition: transform 0.1s;
-            display: inline-block;
-            padding: 0 5px;
-        }
-
-        .delete-btn:hover {
-            color: #ff1a1a;
-            transform: scale(1.2);
-        }
-
-        .move-btn {
-            background: #3b4b7c;
-            border: 1px solid #232d4b;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            margin: 0 2px;
-            transition: background 0.1s;
-        }
-
-        .move-btn:hover:not(:disabled) {
-            background-color: #4b5f9c;
-        }
-
-        .move-btn:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-        }
-
-        .star {
-            display: none;
-        }
-
-        .show-fav .favorited {
-            background-color: rgba(218, 174, 59, 0.05);
-        }
-
-        .show-fav .favorited .primary-text {
-            color: #ffeb3b !important;
-        }
-
-        .show-fav .favorited .secondary-text {
-            color: #cca625 !important;
-        }
-
-        .id-badge {
-            color: var(--custom-text-color, #8fa3db);
-            font-family: monospace;
-        }
-
-        .icon-wrapper {
-            width: calc(48px * var(--icon-size));
-            height: calc(48px * var(--icon-size));
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0 auto;
-        }
-
-        .item-sprite {
-            max-width: 100%;
-            max-height: 100%;
-            width: auto;
-            height: auto;
-            display: block;
-            filter: drop-shadow(2px 2px 0px #000);
-            image-rendering: pixelated;
-            transform: scale(var(--icon-size));
-            transform-origin: center center;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .text-right {
-            text-align: right;
-        }
-
-        .col-name-container {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            justify-content: center;
-        }
-
-        .primary-text {
-            font-size: var(--table-font-size);
-            color: var(--text-color);
-            font-weight: bold;
-        }
-
-        .secondary-text {
-            font-size: calc(var(--table-font-size) - 4px);
-            color: var(--custom-text-color, #a0a6b8);
-            font-weight: normal;
-            font-style: italic;
-            opacity: 0.9;
-        }
-
-        .col-qtd {
-            margin-right: 32px;
-        }
-
-        .col-action-container {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            align-items: center;
-        }
-
-
-        /* Classes de ocultação controladas dinamicamente pelas Toggles */
-        .hide-col-id .col-id {
-            display: none;
-        }
-
-        .hide-col-img .col-img {
-            display: none;
-        }
-
-        .hide-col-qtd .col-qtd {
-            display: none;
-        }
-
-        .hide-col-action .col-action {
-            display: none !important;
-        }
-
-        .hide-col-pt .name-pt {
-            display: none !important;
-        }
-
-        .hide-col-en .name-en {
-            display: none !important;
-        }
-
-        .hide-table-headers thead {
-            display: none;
-        }
-
-        .empty-state {
-            text-align: center;
-            font-size: 24px;
-            color: #8fa3db;
-            padding: 40px;
-            text-shadow: 1px 1px 0px #000;
-        }
+      :root {
+        --bg-color: #1c243c;
+        --container-bg: rgba(28, 32, 56, 0.9);
+        --text-color: #ffffff;
+        --accent-color: #daae3b;
+        --border-color: #3b4b7c;
+        --row-hover: #2c3a63;
+        --fav-color: #ff3b3b;
+        --slot-bg: #141929;
+        --radius: 10px;
+        --table-font-size: 20px;
+        --icon-size: 1;
+      }
+
+      body {
+        font-family: "Andy", "Segoe UI", Tahoma, sans-serif;
+        font-weight: bold;
+        background: var(--page-bg, #0f1423)
+          url("https://www.transparenttextures.com/patterns/black-thread.png");
+        color: var(--text-color);
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .block-panel {
+        width: 100%;
+        max-width: 1000px;
+        box-sizing: border-box;
+        background-color: var(--container-bg);
+        padding: 25px 30px;
+        border-radius: var(--radius);
+        border: 4px solid var(--panel-border, #2d3b68);
+        box-shadow:
+          inset 0 0 20px rgba(0, 0, 0, 0.8),
+          0 8px 25px rgba(0, 0, 0, 0.7);
+        margin-bottom: 25px;
+      }
+
+      h1 {
+        text-align: center;
+        color: var(--accent-color);
+        font-size: 42px;
+        margin-top: 0;
+        margin-bottom: 20px;
+        text-shadow: 3px 3px 0px #000;
+        letter-spacing: 2px;
+      }
+
+      .upload-section {
+        width: 100%;
+      }
+
+      .file-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 3px dashed var(--border-color);
+        padding: 35px 15px;
+        border-radius: var(--radius);
+        background-color: var(--slot-bg);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-shadow: 2px 2px 0px #000;
+      }
+
+      .file-box:hover {
+        border-color: var(--accent-color);
+        background-color: #192035;
+      }
+
+      .file-box.loaded {
+        border-color: #00e676;
+        background-color: #122420;
+      }
+
+      input[type="file"] {
+        display: none;
+      }
+
+      .box-title {
+        font-size: 24px;
+        color: var(--accent-color);
+        margin-bottom: 5px;
+      }
+
+      .box-desc {
+        font-size: 16px;
+        color: #aaa;
+      }
+
+      .controls-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        width: 100%;
+        padding: 14px 0;
+        box-sizing: border-box;
+      }
+
+      .settings-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        border-bottom: 2px solid var(--border-color);
+      }
+
+      .settings-tab {
+        font: inherit;
+        font-size: 20px;
+        color: var(--text-color);
+        background: var(--slot-bg);
+        border: 2px solid var(--border-color);
+        border-bottom: 0;
+        border-radius: 7px 7px 0 0;
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+
+      .settings-tab[aria-selected="true"] {
+        color: var(--accent-color);
+        border-color: var(--accent-color);
+      }
+
+      .settings-actions {
+        justify-content: flex-start;
+        gap: 10px;
+        padding-bottom: 0;
+        border-top: 2px dashed var(--border-color);
+      }
+
+      #settingsStatus:not(:empty) {
+        color: var(--accent-color);
+        font-size: 18px;
+      }
+
+      .table-tools {
+        padding-top: 12px;
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+      }
+
+      .table-tools .controls-row {
+        padding: 8px 0;
+      }
+
+      .table-tools .autocomplete-container {
+        min-width: min(100%, 250px);
+      }
+
+      .table-tools .search-box {
+        min-width: min(100%, 200px);
+      }
+
+      .search-box {
+        flex: 1;
+        min-width: 200px;
+        padding: 12px 15px;
+        box-sizing: border-box;
+        background-color: var(--slot-bg);
+        border: 3px solid var(--border-color);
+        color: var(--text-color);
+        border-radius: var(--radius);
+        font-family: "Andy", sans-serif;
+        font-size: 22px;
+        font-weight: bold;
+        text-shadow: 1px 1px 0px #000;
+        transition: border-color 0.2s;
+      }
+
+      .search-box:focus {
+        outline: none;
+        border-color: var(--accent-color);
+      }
+
+      .block-config {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        text-shadow: 1px 1px 0px #000;
+      }
+
+      .block-config input {
+        padding: 6px;
+        background-color: var(--slot-bg);
+        border: 2px solid var(--border-color);
+        color: var(--text-color);
+        border-radius: 5px;
+        font-family: "Andy", sans-serif;
+        font-size: 18px;
+        text-align: center;
+        font-weight: bold;
+      }
+
+      .block-config input[type="number"] {
+        width: 75px;
+      }
+
+      .list-title-input {
+        width: 160px;
+        text-align: left !important;
+      }
+
+      .appearance-row {
+        justify-content: flex-start;
+      }
+
+      .appearance-row .block-config {
+        flex-wrap: wrap;
+      }
+
+      .block-config select {
+        padding: 6px;
+        background-color: var(--slot-bg);
+        border: 2px solid var(--border-color);
+        color: var(--text-color);
+        border-radius: 5px;
+        font: inherit;
+      }
+
+      .block-config input[type="color"] {
+        width: 36px;
+        height: 29px;
+        padding: 2px;
+        cursor: pointer;
+      }
+
+      #listNumberHelp {
+        font-size: 16px;
+      }
+
+      .settings-btn {
+        background-color: #3b4b7c;
+        border: 3px solid #232d4b;
+        color: white;
+        padding: 8px 16px;
+        font-family: "Andy", sans-serif;
+        font-size: 20px;
+        font-weight: bold;
+        border-radius: var(--radius);
+        cursor: pointer;
+        text-shadow: 1px 1px 0px #000;
+        box-shadow: 0 4px 0px #171d31;
+        transition: background 0.1s;
+      }
+
+      .settings-btn:hover {
+        background-color: #4b5f9c;
+      }
+
+      .settings-btn:active {
+        transform: translateY(4px);
+        box-shadow: none;
+      }
+
+      .add-item-btn {
+        background-color: #2e7d32;
+        border: 3px solid #1b5e20;
+        color: white;
+        padding: 12px 20px;
+        font-family: "Andy", sans-serif;
+        font-size: 22px;
+        font-weight: bold;
+        border-radius: var(--radius);
+        cursor: pointer;
+        text-shadow: 1px 1px 0px #000;
+        box-shadow: 0 4px 0px #114214;
+        transition: background 0.1s;
+        white-space: nowrap;
+      }
+
+      .star-btn {
+        cursor: pointer;
+        font-size: 28px;
+        color: #444;
+        transition: color 0.1s;
+        user-select: none;
+      }
+
+      .star-btn.active {
+        color: #ffeb3b;
+        text-shadow: 0 0 5px #ffeb3b;
+      }
+
+      .add-item-btn:hover {
+        background-color: #388e3c;
+      }
+
+      .add-item-btn:active {
+        transform: translateY(4px);
+        box-shadow: none;
+      }
+
+      .autocomplete-container {
+        position: relative;
+        flex: 1;
+        min-width: 250px;
+      }
+
+      .autocomplete-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background-color: var(--container-bg);
+        border: 3px solid #2e7d32;
+        border-top: none;
+        border-radius: 0 0 var(--radius) var(--radius);
+        max-height: 250px;
+        overflow-y: auto;
+        z-index: 1000;
+        display: none;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8);
+      }
+
+      .autocomplete-item {
+        padding: 8px 15px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        border-bottom: 1px solid var(--border-color);
+        transition: background 0.1s;
+      }
+
+      .autocomplete-item:last-child {
+        border-bottom: none;
+      }
+
+      .autocomplete-item:hover {
+        background-color: var(--row-hover);
+      }
+
+      .auto-icon-wrapper {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      .auto-icon {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        filter: drop-shadow(2px 2px 0px #000);
+        image-rendering: pixelated;
+      }
+
+      .auto-text {
+        flex: 1;
+        font-size: 20px;
+        text-shadow: 1px 1px 0px #000;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.1;
+      }
+
+      .auto-id {
+        color: #8fa3db;
+        font-family: monospace;
+        font-size: 16px;
+      }
+
+      .auto-en {
+        color: #aaa;
+        font-style: italic;
+        font-size: 16px;
+      }
+
+      .column-toggles {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 18px;
+        text-shadow: 1px 1px 0px #000;
+      }
+
+      .options-box {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        user-select: none;
+        cursor: pointer;
+        font-size: 20px;
+      }
+
+      .options-box input[type="checkbox"] {
+        cursor: pointer;
+        width: 18px;
+        height: 18px;
+        accent-color: var(--accent-color);
+        margin: 0;
+      }
+
+      .col-name-input {
+        background-color: rgba(20, 25, 41, 0.6);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-family: "Andy", sans-serif;
+        font-size: 16px;
+        width: 110px;
+        font-weight: bold;
+        transition: border-color 0.2s;
+      }
+
+      .col-name-input:focus {
+        outline: none;
+        border-color: var(--accent-color);
+        background-color: var(--slot-bg);
+      }
+
+      .control-star {
+        color: #ffeb3b;
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .controls-bottom-actions {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .item-counter-text {
+        font-size: 22px;
+        color: #8fa3db;
+        text-shadow: 1px 1px 0px #000;
+        user-select: none;
+      }
+
+      .button-group {
+        display: flex;
+        flex-direction: row;
+        gap: 12px;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+
+      .print-btn {
+        background-color: #a45224;
+        border: 3px solid #5a2810;
+        color: white;
+        padding: 8px 16px;
+        font-family: "Andy", sans-serif;
+        font-size: 20px;
+        font-weight: bold;
+        border-radius: var(--radius);
+        cursor: pointer;
+        text-shadow: 1px 1px 0px #000;
+        box-shadow: 0 4px 0px #401a0a;
+        transition: background 0.1s;
+      }
+
+      .print-btn:hover {
+        background-color: #bd5f2b;
+      }
+
+      .print-btn:active {
+        transform: translateY(4px);
+        box-shadow: none;
+      }
+
+      .export-json-btn {
+        background-color: #1976d2;
+        border: 3px solid #0d47a1;
+        color: white;
+        padding: 8px 16px;
+        font-family: "Andy", sans-serif;
+        font-size: 20px;
+        font-weight: bold;
+        border-radius: var(--radius);
+        cursor: pointer;
+        text-shadow: 1px 1px 0px #000;
+        box-shadow: 0 4px 0px #0a2f6b;
+        transition: background 0.1s;
+      }
+
+      .export-json-btn:hover {
+        background-color: #2196f3;
+      }
+
+      .export-json-btn:active {
+        transform: translateY(4px);
+        box-shadow: none;
+      }
+
+      .undo-btn {
+        background-color: #535a70;
+        border: 3px solid #323745;
+        color: #d1d5db;
+        padding: 8px 16px;
+        font-family: "Andy", sans-serif;
+        font-size: 20px;
+        font-weight: bold;
+        border-radius: var(--radius);
+        cursor: pointer;
+        text-shadow: 1px 1px 0px #000;
+        box-shadow: 0 4px 0px #21242e;
+        transition: all 0.1s;
+      }
+
+      .undo-btn:hover:not(:disabled) {
+        background-color: #636b85;
+        color: white;
+      }
+
+      .undo-btn:active:not(:disabled) {
+        transform: translateY(4px);
+        box-shadow: none;
+      }
+
+      .undo-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+      }
+
+      .tables-panel {
+        --frame-inset: 35px;
+        --id-column-width: max(78px, calc(var(--table-font-size) * 3 + 24px));
+        --icon-column-width: max(76px, calc(48px * var(--icon-size) + 28px));
+        --quantity-column-width: var(--measured-quantity-width, 96px);
+        --action-column-width: 136px;
+        display: block;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        width: 100%;
+        max-width: 1000px;
+        margin: 0 auto;
+        box-sizing: border-box;
+        overflow-x: auto;
+      }
+
+      .table-frame {
+        min-width: calc(
+          104px + 2 * var(--frame-inset) + var(--id-column-width) +
+            var(--icon-column-width) + var(--quantity-column-width) +
+            var(--action-column-width)
+        );
+        margin-bottom: 32px;
+      }
+
+      .table-wrapper {
+        background-color: var(--container-bg);
+        padding: 28px 28px;
+        border-radius: var(--radius);
+        border: 4px solid var(--panel-border, #2d3b68);
+        box-shadow:
+          inset 0 0 20px rgba(0, 0, 0, 0.8),
+          0 8px 25px rgba(0, 0, 0, 0.7);
+      }
+
+      .table-title {
+        font-size: 24px;
+        color: var(--accent-color);
+        margin-bottom: 12px;
+        text-shadow: 2px 2px 0px #000;
+        letter-spacing: 1px;
+      }
+
+      .table-rounded-holder {
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: var(--radius);
+        overflow: hidden;
+        border: 3px solid var(--border-color);
+      }
+
+      table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: separate;
+        border-spacing: 0;
+        background-color: var(--slot-bg);
+      }
+
+      col.col-id {
+        width: var(--id-column-width);
+      }
+      col.col-img {
+        width: var(--icon-column-width);
+      }
+      col.col-qtd {
+        width: var(--quantity-column-width);
+      }
+      col.col-action {
+        width: var(--action-column-width);
+      }
+
+      th,
+      td {
+        padding: 14px 18px;
+        text-align: left;
+        text-shadow: 2px 2px 0px #000;
+        vertical-align: middle;
+        padding-right: 24px;
+        overflow-wrap: anywhere;
+      }
+
+      th {
+        background-color: var(--header-bg, #141a2e);
+        color: var(--accent-color);
+        border-bottom: 3px solid var(--border-color);
+        font-size: calc(var(--table-font-size) + 2px);
+      }
+
+      td {
+        border-bottom: 1px solid var(--border-color);
+        font-size: var(--table-font-size);
+        box-sizing: border-box;
+      }
+
+      tbody tr {
+        height: var(--item-row-height, auto);
+      }
+
+      tbody tr:last-child td {
+        border-bottom-color: transparent;
+      }
+
+      tr:hover {
+        background-color: var(--row-hover);
+      }
+
+      [contenteditable="true"] {
+        cursor: text;
+      }
+
+      [contenteditable="true"]:focus {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        outline: none;
+        border-radius: 4px;
+      }
+
+      .delete-btn {
+        color: #ff4a4a;
+        cursor: pointer;
+        font-size: 42px;
+        text-align: center;
+        user-select: none;
+        transition: transform 0.1s;
+        display: inline-block;
+        padding: 0 5px;
+      }
+
+      .delete-btn:hover {
+        color: #ff1a1a;
+        transform: scale(1.2);
+      }
+
+      .move-btn {
+        background: #3b4b7c;
+        border: 1px solid #232d4b;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        margin: 0 2px;
+        transition: background 0.1s;
+      }
+
+      .move-btn:hover:not(:disabled) {
+        background-color: #4b5f9c;
+      }
+
+      .move-btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+
+      .star {
+        display: none;
+      }
+
+      .show-fav .favorited {
+        background-color: rgba(218, 174, 59, 0.05);
+      }
+
+      .show-fav .favorited .primary-text {
+        color: #ffeb3b !important;
+      }
+
+      .show-fav .favorited .secondary-text {
+        color: #cca625 !important;
+      }
+
+      .id-badge {
+        color: var(--custom-text-color, #8fa3db);
+        font-family: monospace;
+      }
+
+      .icon-wrapper {
+        width: calc(48px * var(--icon-size));
+        height: calc(48px * var(--icon-size));
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto;
+      }
+
+      .item-sprite {
+        flex: none;
+        max-width: 48px;
+        max-height: 48px;
+        width: auto;
+        height: auto;
+        display: block;
+        filter: drop-shadow(2px 2px 0px #000);
+        image-rendering: pixelated;
+        transform: scale(var(--icon-size));
+        transform-origin: center center;
+      }
+
+      .text-center {
+        text-align: center;
+      }
+
+      .text-right {
+        text-align: right;
+      }
+
+      .col-name-container {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        justify-content: center;
+      }
+
+      .primary-text {
+        font-size: var(--table-font-size);
+        color: var(--text-color);
+        font-weight: bold;
+      }
+
+      .secondary-text {
+        font-size: calc(var(--table-font-size) - 4px);
+        color: var(--custom-text-color, #a0a6b8);
+        font-weight: normal;
+        font-style: italic;
+        opacity: 0.9;
+      }
+
+      th.col-img,
+      td.col-img {
+        padding-inline: 14px;
+      }
+
+      th.col-qtd,
+      td.col-qtd {
+        white-space: nowrap;
+      }
+
+      .col-action-container {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* Classes de ocultação controladas dinamicamente pelas Toggles */
+      .hide-col-id .col-id {
+        display: none;
+      }
+
+      .hide-col-id {
+        --id-column-width: 0px;
+      }
+
+      .hide-col-img .col-img {
+        display: none;
+      }
+
+      .hide-col-img {
+        --icon-column-width: 0px;
+      }
+
+      .hide-col-qtd .col-qtd {
+        display: none;
+      }
+
+      .hide-col-qtd {
+        --quantity-column-width: 0px;
+      }
+
+      .hide-col-action .col-action {
+        display: none !important;
+      }
+
+      .hide-col-action {
+        --action-column-width: 0px;
+      }
+
+      .hide-col-pt .name-pt {
+        display: none !important;
+      }
+
+      .hide-col-en .name-en {
+        display: none !important;
+      }
+
+      .hide-table-headers thead {
+        display: none;
+      }
+
+      .empty-state {
+        text-align: center;
+        font-size: 24px;
+        color: #8fa3db;
+        padding: 40px;
+        text-shadow: 1px 1px 0px #000;
+      }
     </style>
-</head>
+  </head>
 
-<body>
-
+  <body>
     <div class="block-panel" id="uploadPanelBlock">
-        <h1 id="pageTitle">Analisador de Inventário</h1>
-        <div class="upload-section">
-            <div class="file-box" id="invBox" onclick="document.getElementById('invFile').click()">
-                <span class="box-title" id="invTitle">Carregar Inventário Base (.json)</span>
-                <span class="box-desc">Ou comece a adicionar itens manualmente abaixo</span>
-                <input type="file" id="invFile" accept=".json">
-            </div>
+      <h1 id="pageTitle">Analisador de Inventário</h1>
+      <div class="upload-section">
+        <div
+          class="file-box"
+          id="invBox"
+          onclick="document.getElementById('invFile').click()"
+        >
+          <span class="box-title" id="invTitle"
+            >Carregar Inventário Base (.json)</span
+          >
+          <span class="box-desc"
+            >Ou comece a adicionar itens manualmente abaixo</span
+          >
+          <input type="file" id="invFile" accept=".json" />
         </div>
+      </div>
     </div>
 
-    <div class="block-panel" id="addItemPanel">
-        <div class="controls-row" style="padding: 0;">
-            <div class="autocomplete-container">
-                <input type="text" id="addRowInput" class="search-box" style="width: 100%; border-color: #2e7d32;"
-                    placeholder="Pesquisar por ID, Nome PT ou EN para adicionar à lista..." autocomplete="off">
-                <div id="autocompleteDropdown" class="autocomplete-dropdown"></div>
-            </div>
-            <button class="add-item-btn" onclick="addNewItemManual()">+ Adicionar Item</button>
+    <form class="block-panel" id="settingsForm">
+      <div
+        class="settings-tabs"
+        role="tablist"
+        aria-label="Configurações da lista"
+      >
+        <button
+          class="settings-tab"
+          type="button"
+          role="tab"
+          id="layoutTab"
+          aria-controls="layoutPanel"
+          aria-selected="true"
+        >
+          Layout
+        </button>
+        <button
+          class="settings-tab"
+          type="button"
+          role="tab"
+          id="titlesTab"
+          aria-controls="titlesPanel"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          Títulos
+        </button>
+        <button
+          class="settings-tab"
+          type="button"
+          role="tab"
+          id="columnsTab"
+          aria-controls="columnsPanel"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          Colunas
+        </button>
+        <button
+          class="settings-tab"
+          type="button"
+          role="tab"
+          id="colorsTab"
+          aria-controls="colorsPanel"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          Cores
+        </button>
+      </div>
+
+      <div id="layoutPanel" role="tabpanel" aria-labelledby="layoutTab">
+        <div class="controls-row appearance-row">
+          <label class="block-config">
+            Fonte (px)
+            <input
+              type="number"
+              id="fontSizeInput"
+              value="16"
+              min="12"
+              max="128"
+              style="width: 60px"
+            />
+          </label>
+          <label class="block-config">
+            Escala do ícone
+            <input
+              type="number"
+              id="iconSizeInput"
+              value="1.1"
+              min="0.1"
+              max="10.0"
+              step="0.1"
+              style="width: 60px"
+            />
+          </label>
+          <label class="block-config">
+            Itens por lista
+            <input type="number" id="itemsPerBlock" value="10" min="1" />
+          </label>
+          <label class="block-config">
+            Largura (px)
+            <input
+              type="number"
+              id="tableWidthInput"
+              value="1000"
+              min="400"
+              step="50"
+            />
+          </label>
         </div>
-    </div>
+      </div>
 
-    <div class="block-panel" id="controlsPanelBlock">
-        <div class="controls-panel" id="controlsPanel">
-
-            <div class="controls-row">
-                <input type="text" id="searchBox" class="search-box" placeholder="Filtrar itens exibidos...">
-
-                <label class="options-box">
-                    <input type="checkbox" id="showFavCheck">
-                    <span class="control-star">★</span>
-                    Destacar favoritos
-                </label>
-            </div>
-
-            <hr class="divider">
-
-            <div class="controls-row">
-                <div class="block-config">
-                    <span>Fonte (px):</span>
-                    <input type="number" id="fontSizeInput" value="16" min="12" max="128" style="width: 60px;">
-                </div>
-                <div class="block-config">
-                    <span>Ícone (x1):</span>
-                    <input type="number" id="iconSizeInput" value="1.1" min="0.1" max="10.0" step="0.1"
-                        style="width: 60px;">
-                </div>
-                <div class="block-config">
-                    <span>Itens por lista:</span>
-                    <input type="number" id="itemsPerBlock" value="10" min="1">
-                </div>
-
-                <div class="block-config">
-                    <span>Largura (px):</span>
-                    <input type="number" id="tableWidthInput" value="1000" min="400" step="50">
-                </div>
-                <button class="reset-width-btn" onclick="resetToDefaultWidth()">Padrão</button>
-
-            </div>
-
-            <hr class="divider">
-
-            <div class="controls-row appearance-row" id="titleOptions">
-                <label class="block-config">
-                    Título da página
-                    <input type="text" id="customPageTitleInput" class="list-title-input" value="Analisador de Inventário">
-                </label>
-                <label class="block-config">
-                    Título da lista
-                    <input type="text" id="customListTitleInput" class="list-title-input" value="Lista de Itens">
-                </label>
-                <label class="block-config">
-                    Numeração da lista
-                    <select id="listNumberPosition">
-                        <option value="after">Depois do título</option>
-                        <option value="before">Antes do título</option>
-                        <option value="hidden">Oculta</option>
-                    </select>
-                </label>
-                <label class="block-config">
-                    Formato do contador
-                    <input type="text" id="listNumberFormat" class="list-title-input" value="#{n}" aria-describedby="listNumberHelp">
-                    <small id="listNumberHelp">{n} = número da lista</small>
-                </label>
-                <label class="options-box"><input type="checkbox" id="hidePageTitle"> Ocultar título da página</label>
-                <label class="options-box"><input type="checkbox" id="hideListTitles"> Ocultar títulos das listas</label>
-                <label class="options-box"><input type="checkbox" id="hideTableHeaders"> Ocultar nomes das colunas</label>
-            </div>
-
-            <div class="controls-row appearance-row" id="themeOptions">
-                <label class="block-config">Texto <input type="color" id="textColor" value="#ffffff"></label>
-                <label class="block-config">Títulos <input type="color" id="titleColor" value="#daae3b"></label>
-                <label class="block-config">Fundo da página <input type="color" id="pageColor" value="#0f1423"></label>
-                <label class="block-config">Fundo da lista <input type="color" id="panelColor" value="#1c2038"></label>
-                <label class="block-config">Fundo da tabela <input type="color" id="tableColor" value="#141929"></label>
-                <label class="block-config">Bordas <input type="color" id="borderColor" value="#3b4b7c"></label>
-                <button class="reset-width-btn" id="resetTheme" type="button">Restaurar cores</button>
-            </div>
-
-            <hr class="divider">
-
-            <div class="controls-row">
-                <div class="column-toggles">
-                    <span class="toggle-title">Colunas:</span>
-
-                    <div class="options-box">
-                        <input type="checkbox" id="invertLangCheck">
-                        <span style="color: var(--accent-color);">Inverter Idioma Principal</span>
-                    </div>
-
-                    <div class="options-box">
-                        <input type="checkbox" id="colIdCheck" checked data-col="id">
-                        <input type="text" id="colIdName" class="col-name-input" value="ID">
-                    </div>
-                    <div class="options-box">
-                        <input type="checkbox" id="colImgCheck" checked data-col="img">
-                        <input type="text" id="colImgName" class="col-name-input" value="Ícone">
-                    </div>
-                    <div class="options-box">
-                        <input type="checkbox" id="colPtCheck" checked data-col="pt">
-                        <input type="text" id="colPtName" class="col-name-input" value="Nome em Português">
-                    </div>
-                    <div class="options-box">
-                        <input type="checkbox" id="colEnCheck" checked data-col="en">
-                        <input type="text" id="colEnName" class="col-name-input" value="English Name">
-                    </div>
-                    <div class="options-box">
-                        <input type="checkbox" id="colQtdCheck" checked data-col="qtd">
-                        <input type="text" id="colQtdName" class="col-name-input" value="Qtd">
-                    </div>
-                    <div class="options-box">
-                        <input type="checkbox" id="colActionCheck" checked data-col="action">
-                        <input type="text" id="colActionName" class="col-name-input" value="Ação">
-                    </div>
-                </div>
-            </div>
-
-            <hr class="divider">
-
-            <div class="controls-row">
-                <div class="controls-bottom-actions">
-                    <div class="item-counter-text" id="itemCounterDisplay">Exibindo 0 de 0 itens</div>
-
-                    <div class="button-group">
-                        <button class="undo-btn" id="undoBtn" onclick="undoAction()" disabled>Desfazer</button>
-                        <button class="export-json-btn" onclick="exportToJson()">Exportar JSON</button>
-                        <button class="print-btn" id="printBtnButton" onclick="downloadTablesImage()">Salvar
-                            Imagem</button>
-                    </div>
-                </div>
-            </div>
-
+      <div id="titlesPanel" role="tabpanel" aria-labelledby="titlesTab" hidden>
+        <div class="controls-row appearance-row" id="titleOptions">
+          <label class="block-config">
+            Título da lista
+            <input
+              type="text"
+              id="customListTitleInput"
+              class="list-title-input"
+              value="Lista de Itens"
+            />
+          </label>
+          <label class="block-config">
+            Numeração da lista
+            <select id="listNumberPosition">
+              <option value="after">Depois do título</option>
+              <option value="before">Antes do título</option>
+              <option value="hidden">Oculta</option>
+            </select>
+          </label>
+          <label class="block-config">
+            Formato do contador
+            <input
+              type="text"
+              id="listNumberFormat"
+              class="list-title-input"
+              value="#{n}"
+              aria-describedby="listNumberHelp"
+            />
+            <small id="listNumberHelp">{n} = número da lista</small>
+          </label>
+          <label class="options-box"
+            ><input type="checkbox" id="hidePageTitle" /> Ocultar título da
+            página</label
+          >
+          <label class="options-box"
+            ><input type="checkbox" id="hideListTitles" /> Ocultar títulos das
+            listas</label
+          >
+          <label class="options-box"
+            ><input type="checkbox" id="hideTableHeaders" /> Ocultar nomes das
+            colunas</label
+          >
         </div>
+      </div>
+
+      <div
+        id="columnsPanel"
+        role="tabpanel"
+        aria-labelledby="columnsTab"
+        hidden
+      >
+        <div class="controls-row">
+          <div class="column-toggles">
+            <label class="options-box">
+              <input type="checkbox" id="invertLangCheck" />
+              Inverter idioma principal
+            </label>
+
+            <div class="options-box">
+              <input type="checkbox" id="colIdCheck" checked data-col="id" />
+              <input
+                type="text"
+                id="colIdName"
+                class="col-name-input"
+                value="ID"
+              />
+            </div>
+            <div class="options-box">
+              <input type="checkbox" id="colImgCheck" checked data-col="img" />
+              <input
+                type="text"
+                id="colImgName"
+                class="col-name-input"
+                value="Ícone"
+              />
+            </div>
+            <div class="options-box">
+              <input type="checkbox" id="colPtCheck" checked data-col="pt" />
+              <input
+                type="text"
+                id="colPtName"
+                class="col-name-input"
+                value="Nome em Português"
+              />
+            </div>
+            <div class="options-box">
+              <input type="checkbox" id="colEnCheck" checked data-col="en" />
+              <input
+                type="text"
+                id="colEnName"
+                class="col-name-input"
+                value="English Name"
+              />
+            </div>
+            <div class="options-box">
+              <input type="checkbox" id="colQtdCheck" checked data-col="qtd" />
+              <input
+                type="text"
+                id="colQtdName"
+                class="col-name-input"
+                value="Qtd"
+              />
+            </div>
+            <div class="options-box">
+              <input
+                type="checkbox"
+                id="colActionCheck"
+                checked
+                data-col="action"
+              />
+              <input
+                type="text"
+                id="colActionName"
+                class="col-name-input"
+                value="Ação"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="colorsPanel" role="tabpanel" aria-labelledby="colorsTab" hidden>
+        <div class="controls-row appearance-row" id="themeOptions">
+          <label class="block-config"
+            >Texto <input type="color" id="textColor" value="#ffffff"
+          /></label>
+          <label class="block-config"
+            >Títulos <input type="color" id="titleColor" value="#daae3b"
+          /></label>
+          <label class="block-config"
+            >Fundo da página <input type="color" id="pageColor" value="#0f1423"
+          /></label>
+          <label class="block-config"
+            >Fundo da lista <input type="color" id="panelColor" value="#1c2038"
+          /></label>
+          <label class="block-config"
+            >Fundo da tabela
+            <input type="color" id="tableColor" value="#141929"
+          /></label>
+          <label class="block-config"
+            >Bordas <input type="color" id="borderColor" value="#3b4b7c"
+          /></label>
+        </div>
+      </div>
+
+      <div class="controls-row settings-actions">
+        <button class="settings-btn" type="button" id="saveSettings">
+          Salvar configurações
+        </button>
+        <button class="settings-btn" type="button" id="openSettings">
+          Carregar configurações
+        </button>
+        <input type="file" id="settingsFile" accept=".json,application/json" />
+        <button class="settings-btn" type="button" id="resetSettings">
+          Restaurar padrão
+        </button>
+        <span id="settingsStatus" role="status"></span>
+      </div>
+    </form>
+
+    <div class="block-panel table-tools">
+      <div class="controls-row">
+        <div class="autocomplete-container">
+          <input
+            type="text"
+            id="addRowInput"
+            class="search-box"
+            style="width: 100%; border-color: #2e7d32"
+            aria-label="Pesquisar item para adicionar"
+            placeholder="Pesquisar item por ID ou nome em PT/EN..."
+            autocomplete="off"
+          />
+          <div id="autocompleteDropdown" class="autocomplete-dropdown"></div>
+        </div>
+        <button class="add-item-btn" type="button" onclick="addNewItemManual()">
+          + Adicionar Item
+        </button>
+      </div>
+      <div class="controls-row">
+        <input
+          type="text"
+          id="searchBox"
+          class="search-box"
+          form="settingsForm"
+          aria-label="Filtrar itens exibidos"
+          placeholder="Filtrar itens exibidos..."
+        />
+        <label class="options-box">
+          <input type="checkbox" id="showFavCheck" form="settingsForm" />
+          <span class="control-star" aria-hidden="true">★</span>
+          Destacar favoritos
+        </label>
+      </div>
+      <div class="controls-row">
+        <div class="controls-bottom-actions">
+          <div class="item-counter-text" id="itemCounterDisplay">
+            Exibindo 0 de 0 itens
+          </div>
+
+          <div class="button-group">
+            <button
+              class="undo-btn"
+              id="undoBtn"
+              onclick="undoAction()"
+              disabled
+            >
+              Desfazer
+            </button>
+            <button class="export-json-btn" onclick="exportToJson()">
+              Exportar JSON
+            </button>
+            <button
+              class="print-btn"
+              id="printBtnButton"
+              onclick="downloadTablesImage()"
+            >
+              Salvar Imagem
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="tables-panel" id="tablesArea">
-        <div class="empty-state">Inventário Vazio. Adicione itens ou carregue um arquivo .json.</div>
+      <div class="empty-state">
+        Inventário Vazio. Adicione itens ou carregue um arquivo .json.
+      </div>
     </div>
 
     <script>
-        let itemDatabase = {};
-        let loadedItemsRaw = [];
-        let undoHistoryStack = [];
-        let fileName = 'inventory'
+      let itemDatabase = {};
+      let loadedItemsRaw = [];
+      let undoHistoryStack = [];
+      let fileName = "inventory";
 
-        const themeVariables = {
-            textColor: ['--text-color', '--custom-text-color'],
-            titleColor: ['--accent-color'],
-            pageColor: ['--page-bg'],
-            panelColor: ['--container-bg'],
-            tableColor: ['--slot-bg', '--header-bg', '--row-hover'],
-            borderColor: ['--border-color', '--panel-border']
+      const themeVariables = {
+        textColor: ["--text-color", "--custom-text-color"],
+        titleColor: ["--accent-color"],
+        pageColor: ["--page-bg"],
+        panelColor: ["--container-bg"],
+        tableColor: ["--slot-bg", "--header-bg", "--row-hover"],
+        borderColor: ["--border-color", "--panel-border"],
+      };
+
+      const settingsForm = document.getElementById("settingsForm");
+      const tablesArea = document.getElementById("tablesArea");
+      let pendingLayout = 0;
+      const settingsStatus = document.getElementById("settingsStatus");
+      const settingsKey = "terraria_editor_settings";
+      const settingsFormat = "terraria-inventory-settings";
+      const columnIds = ["id", "img", "pt", "en", "qtd", "action"];
+      const settingsFields = {
+        searchBox: "searchBox",
+        itemsPerBlock: "itemsPerBlock",
+        tableWidthInput: "tableWidthInput",
+        customListTitle: "customListTitleInput",
+        listNumberPosition: "listNumberPosition",
+        listNumberFormat: "listNumberFormat",
+        hidePageTitle: "hidePageTitle",
+        hideListTitles: "hideListTitles",
+        hideTableHeaders: "hideTableHeaders",
+        showFavCheck: "showFavCheck",
+        invertLangCheck: "invertLangCheck",
+        fontSizeInput: "fontSizeInput",
+        iconSizeInput: "iconSizeInput",
+      };
+      const settingsGroups = {
+        colors: Object.fromEntries(
+          Object.keys(themeVariables).map((id) => [id, id]),
+        ),
+        columns: Object.fromEntries(
+          columnIds.map((id) => [
+            id,
+            `col${id[0].toUpperCase()}${id.slice(1)}Check`,
+          ]),
+        ),
+        columnNames: Object.fromEntries(
+          columnIds.map((id) => [
+            id,
+            `col${id[0].toUpperCase()}${id.slice(1)}Name`,
+          ]),
+        ),
+      };
+
+      async function loadExternalDatabase() {
+        try {
+          const response = await fetch("items.json");
+          if (!response.ok)
+            throw new Error("Não foi possível ler o arquivo items.json");
+          const data = await response.json();
+
+          if (data && data.items && Array.isArray(data.items)) {
+            data.items.forEach((item) => {
+              itemDatabase[item.id] = {
+                en: item.en || "Unknown Item",
+                pt: item.pt_br || "Item não catalogado",
+              };
+            });
+            console.log("Banco de dados local sincronizado!");
+
+            buildSegmentedTables();
+          }
+        } catch (err) {
+          console.error("Erro ao carregar items.json: ", err);
+        }
+      }
+
+      function readSettings() {
+        const readFields = (fields) =>
+          Object.fromEntries(
+            Object.entries(fields).map(([key, id]) => {
+              const input = document.getElementById(id);
+              return [
+                key,
+                input.type === "checkbox" ? input.checked : input.value,
+              ];
+            }),
+          );
+        return {
+          ...readFields(settingsFields),
+          ...Object.fromEntries(
+            Object.entries(settingsGroups).map(([key, fields]) => [
+              key,
+              readFields(fields),
+            ]),
+          ),
         };
+      }
 
-        async function loadExternalDatabase() {
-            try {
-                const response = await fetch('items.json');
-                if (!response.ok) throw new Error('Não foi possível ler o arquivo items.json');
-                const data = await response.json();
+      function saveSettingsToStorage() {
+        try {
+          localStorage.setItem(settingsKey, JSON.stringify(readSettings()));
+        } catch (error) {
+          console.error("Erro ao gravar configurações no navegador", error);
+        }
+      }
 
-                if (data && data.items && Array.isArray(data.items)) {
-                    data.items.forEach(item => {
-                        itemDatabase[item.id] = {
-                            en: item.en || "Unknown Item",
-                            pt: item.pt_br || "Item não catalogado"
-                        };
-                    });
-                    console.log("Banco de dados local sincronizado!");
-
-                    buildSegmentedTables();
-                }
-            } catch (err) {
-                console.error("Erro ao carregar items.json: ", err);
+      function applySettings(settings = {}) {
+        settingsForm.reset();
+        const applyFields = (fields, values) => {
+          for (const [key, id] of Object.entries(fields)) {
+            const input = document.getElementById(id);
+            const value = values?.[key];
+            if (input.type === "checkbox") {
+              if (typeof value === "boolean") input.checked = value;
+            } else if (typeof value === "string") {
+              if (input.type === "color" && !/^#[0-9a-f]{6}$/i.test(value))
+                continue;
+              if (
+                input.type === "select-one" &&
+                !Array.from(input.options).some(
+                  (option) => option.value === value,
+                )
+              )
+                continue;
+              if (
+                input.type === "number" &&
+                (!value || !Number.isFinite(Number(value)))
+              )
+                continue;
+              input.value = value;
             }
+          }
+        };
+        applyFields(settingsFields, settings);
+        for (const [key, fields] of Object.entries(settingsGroups))
+          applyFields(fields, settings[key]);
+        applyWidthConfiguration();
+        applyFontConfiguration();
+        applyIconSizeConfiguration();
+        applyTheme();
+        updateTitles();
+      }
+
+      function loadSettingsFromStorage() {
+        let settings = {};
+        try {
+          settings = JSON.parse(localStorage.getItem(settingsKey)) ?? {};
+        } catch (error) {
+          console.error("Erro ao ler configurações do navegador", error);
         }
+        applySettings(settings);
+      }
 
-        function saveSettingsToStorage() {
-            const settings = {
-                searchBox: document.getElementById('searchBox').value,
-                itemsPerBlock: document.getElementById('itemsPerBlock').value,
-                tableWidthInput: document.getElementById('tableWidthInput').value,
-                customListTitle: document.getElementById('customListTitleInput').value,
-                customPageTitle: document.getElementById('customPageTitleInput').value,
-                listNumberPosition: document.getElementById('listNumberPosition').value,
-                listNumberFormat: document.getElementById('listNumberFormat').value,
-                hidePageTitle: document.getElementById('hidePageTitle').checked,
-                hideListTitles: document.getElementById('hideListTitles').checked,
-                hideTableHeaders: document.getElementById('hideTableHeaders').checked,
-                colors: Object.fromEntries([...document.querySelectorAll('#themeOptions input')]
-                    .map(input => [input.id, input.value])),
-                showFavCheck: document.getElementById('showFavCheck').checked,
-                invertLangCheck: document.getElementById('invertLangCheck').checked,
-                fontSizeInput: document.getElementById('fontSizeInput')?.value || '20',
-                iconSizeInput: document.getElementById('iconSizeInput')?.value || '1.0',
-                columns: {
-                    id: document.getElementById('colIdCheck').checked,
-                    img: document.getElementById('colImgCheck').checked,
-                    pt: document.getElementById('colPtCheck').checked,
-                    en: document.getElementById('colEnCheck').checked,
-                    qtd: document.getElementById('colQtdCheck').checked,
-                    action: document.getElementById('colActionCheck').checked
-                },
-                columnNames: {
-                    id: document.getElementById('colIdName').value,
-                    img: document.getElementById('colImgName').value,
-                    pt: document.getElementById('colPtName').value,
-                    en: document.getElementById('colEnName').value,
-                    qtd: document.getElementById('colQtdName').value,
-                    action: document.getElementById('colActionName').value
-                }
-            };
-            localStorage.setItem('terraria_editor_settings', JSON.stringify(settings));
+      function applyWidthConfiguration() {
+        const width = document.getElementById("tableWidthInput").value || 1000;
+        tablesArea.style.maxWidth = width + "px";
+        scheduleTableLayout();
+      }
+
+      function applyFontConfiguration() {
+        const input = document.getElementById("fontSizeInput");
+        const size = input.value || input.defaultValue;
+        document.documentElement.style.setProperty(
+          "--table-font-size",
+          size + "px",
+        );
+        scheduleTableLayout();
+      }
+      function applyIconSizeConfiguration() {
+        const input = document.getElementById("iconSizeInput");
+        const size = input.value || input.defaultValue;
+        document.documentElement.style.setProperty("--icon-size", size);
+        scheduleTableLayout();
+      }
+
+      function scheduleTableLayout() {
+        if (!pendingLayout)
+          pendingLayout = requestAnimationFrame(updateTableLayout);
+      }
+
+      function updateTableLayout() {
+        cancelAnimationFrame(pendingLayout);
+        pendingLayout = 0;
+
+        const rows = tablesArea.querySelectorAll("tbody tr");
+        if (!rows.length) return;
+
+        const range = document.createRange();
+        let quantityWidth = 96;
+        for (const cell of tablesArea.querySelectorAll(
+          "th.col-qtd, td.col-qtd",
+        )) {
+          if (!cell.getClientRects().length) continue;
+          range.selectNodeContents(cell);
+          const style = getComputedStyle(cell);
+          const padding =
+            parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+          quantityWidth = Math.max(
+            quantityWidth,
+            Math.ceil(range.getBoundingClientRect().width + padding + 1),
+          );
         }
+        tablesArea.style.setProperty(
+          "--measured-quantity-width",
+          quantityWidth + "px",
+        );
 
-        function loadSettingsFromStorage() {
-            try {
-                const raw = localStorage.getItem('terraria_editor_settings');
-                if (!raw) return;
-                const settings = JSON.parse(raw);
-                document.getElementById('searchBox').value = settings.searchBox || '';
-                document.getElementById('itemsPerBlock').value = settings.itemsPerBlock || '10';
-                document.getElementById('tableWidthInput').value = settings.tableWidthInput || '1000';
-                document.getElementById('customListTitleInput').value = settings.customListTitle ?? 'Lista de Itens';
-                document.getElementById('customPageTitleInput').value = settings.customPageTitle ?? 'Analisador de Inventário';
-                document.getElementById('listNumberPosition').value = settings.listNumberPosition || 'after';
-                document.getElementById('listNumberFormat').value = settings.listNumberFormat ?? '#{n}';
-                document.getElementById('hidePageTitle').checked = settings.hidePageTitle === true;
-                document.getElementById('hideListTitles').checked = settings.hideListTitles === true;
-                document.getElementById('hideTableHeaders').checked = settings.hideTableHeaders === true;
-                document.querySelectorAll('#themeOptions input').forEach(input => {
-                    const color = settings.colors?.[input.id];
-                    if (/^#[0-9a-f]{6}$/i.test(color)) input.value = color;
-                });
-                document.getElementById('showFavCheck').checked = settings.showFavCheck || false;
-                document.getElementById('invertLangCheck').checked = settings.invertLangCheck || false;
-                document.getElementById('fontSizeInput').value = settings.fontSizeInput || '20';
-                document.getElementById('iconSizeInput').value = settings.iconSizeInput || '1.0';
+        tablesArea.style.removeProperty("--item-row-height");
+        let rowHeight = 0;
+        for (const row of rows)
+          rowHeight = Math.max(rowHeight, row.getBoundingClientRect().height);
+        tablesArea.style.setProperty(
+          "--item-row-height",
+          Math.ceil(rowHeight) + "px",
+        );
+      }
+      function updateTableHeaderLabels() {
+        const idLabel = document.getElementById("colIdName").value;
+        const imgLabel = document.getElementById("colImgName").value;
+        const ptLabel = document.getElementById("colPtName").value;
+        const enLabel = document.getElementById("colEnName").value;
+        const qtdLabel = document.getElementById("colQtdName").value;
+        const actionLabel = document.getElementById("colActionName").value;
+        const invertLang = document.getElementById("invertLangCheck").checked;
 
-                if (settings.columns) {
-                    document.getElementById('colIdCheck').checked = settings.columns.id !== false;
-                    document.getElementById('colImgCheck').checked = settings.columns.img !== false;
-                    document.getElementById('colPtCheck').checked = settings.columns.pt !== false;
-                    document.getElementById('colEnCheck').checked = settings.columns.en !== false;
-                    document.getElementById('colQtdCheck').checked = settings.columns.qtd !== false;
-                    document.getElementById('colActionCheck').checked = settings.columns.action !== false;
-                }
+        document
+          .querySelectorAll(".th-label-id")
+          .forEach((el) => (el.textContent = idLabel));
+        document
+          .querySelectorAll(".th-label-img")
+          .forEach((el) => (el.textContent = imgLabel));
+        document
+          .querySelectorAll(".th-label-name")
+          .forEach((el) => (el.textContent = invertLang ? enLabel : ptLabel));
+        document
+          .querySelectorAll(".th-label-qtd")
+          .forEach((el) => (el.textContent = qtdLabel));
+        document
+          .querySelectorAll(".th-label-action")
+          .forEach((el) => (el.textContent = actionLabel));
+        scheduleTableLayout();
+      }
 
-                if (settings.columnNames) {
-                    document.getElementById('colIdName').value = settings.columnNames.id || 'ID';
-                    document.getElementById('colImgName').value = settings.columnNames.img || 'Ícone';
-                    document.getElementById('colPtName').value = settings.columnNames.pt || 'Nome em Português';
-                    document.getElementById('colEnName').value = settings.columnNames.en || 'English Name';
-                    document.getElementById('colQtdName').value = settings.columnNames.qtd || 'Qtd';
-                    document.getElementById('colActionName').value = settings.columnNames.action || 'Ação';
-                }
-
-            } catch (e) {
-                console.error("Erro ao ler dados do localStorage", e);
-            } finally {
-                applyWidthConfiguration();
-                applyFontConfiguration();
-                applyIconSizeConfiguration();
-                applyTheme();
-                updateTitles();
-            }
+      function applyTheme() {
+        const theme = document.documentElement.style;
+        for (const [id, variables] of Object.entries(themeVariables)) {
+          const input = document.getElementById(id);
+          variables.forEach((variable) =>
+            theme.setProperty(
+              variable,
+              input.value === input.defaultValue ? "" : input.value,
+            ),
+          );
         }
+      }
 
-        function applyWidthConfiguration() {
-            const width = document.getElementById('tableWidthInput').value || 1000;
-            const targetElement = document.getElementById('tablesArea');
-            if (targetElement) { targetElement.style.maxWidth = width + "px"; }
-        }
+      function updateTitles() {
+        const baseTitle = document
+          .getElementById("customListTitleInput")
+          .value.trim();
+        const position = document.getElementById("listNumberPosition").value;
+        const numberFormat = document
+          .getElementById("listNumberFormat")
+          .value.trim();
+        const hideLists =
+          !baseTitle || document.getElementById("hideListTitles").checked;
+        const tables = document.getElementById("tablesArea");
+        document.getElementById("pageTitle").hidden =
+          document.getElementById("hidePageTitle").checked;
+        tables.classList.toggle(
+          "hide-table-headers",
+          document.getElementById("hideTableHeaders").checked,
+        );
+        scheduleTableLayout();
+        tables.querySelectorAll(".table-title").forEach((title, index) => {
+          const number = numberFormat.replaceAll("{n}", index + 1);
+          title.hidden = hideLists;
+          if (hideLists) title.textContent = "";
+          else if (!number || position === "hidden")
+            title.textContent = baseTitle;
+          else if (position === "before")
+            title.textContent = `${number} ${baseTitle}`;
+          else if (position === "after")
+            title.textContent = `${baseTitle} ${number}`;
+          else title.textContent = baseTitle;
+        });
+      }
 
-        function applyFontConfiguration() {
-            const size = document.getElementById('fontSizeInput').value || 20;
-            document.documentElement.style.setProperty('--table-font-size', size + 'px');
-        }
-        function applyIconSizeConfiguration() {
-            const size = document.getElementById('iconSizeInput')?.value || 1.0;
-            document.documentElement.style.setProperty('--icon-size', size);
-        }
-        function resetToDefaultWidth() {
-            document.getElementById('tableWidthInput').value = 1000;
-            applyWidthConfiguration();
-            saveSettingsToStorage();
-        }
+      function saveHistoryState() {
+        const clone = JSON.parse(JSON.stringify(loadedItemsRaw));
+        undoHistoryStack.push(clone);
+        if (undoHistoryStack.length > 30) undoHistoryStack.shift();
+        updateUndoButtonUI();
+      }
 
-        function updateTableHeaderLabels() {
-            const idLabel = document.getElementById('colIdName').value;
-            const imgLabel = document.getElementById('colImgName').value;
-            const ptLabel = document.getElementById('colPtName').value;
-            const enLabel = document.getElementById('colEnName').value;
-            const qtdLabel = document.getElementById('colQtdName').value;
-            const actionLabel = document.getElementById('colActionName').value;
-            const invertLang = document.getElementById('invertLangCheck').checked;
+      function undoAction() {
+        if (undoHistoryStack.length === 0) return;
+        loadedItemsRaw = undoHistoryStack.pop();
+        buildSegmentedTables();
+        updateUndoButtonUI();
+      }
 
-            document.querySelectorAll('.th-label-id').forEach(el => el.innerText = idLabel);
-            document.querySelectorAll('.th-label-img').forEach(el => el.innerText = imgLabel);
-            document.querySelectorAll('.th-label-name').forEach(el => el.innerText = invertLang ? enLabel : ptLabel);
-            document.querySelectorAll('.th-label-qtd').forEach(el => el.innerText = qtdLabel);
-            document.querySelectorAll('.th-label-action').forEach(el => el.innerText = actionLabel);
-            saveSettingsToStorage();
-        }
+      const addRowInput = document.getElementById("addRowInput");
+      const dropdown = document.getElementById("autocompleteDropdown");
 
-        function applyTheme() {
-            const theme = document.documentElement.style;
-            for (const [id, variables] of Object.entries(themeVariables)) {
-                const input = document.getElementById(id);
-                variables.forEach(variable => theme.setProperty(variable, input.value === input.defaultValue ? '' : input.value));
-            }
-        }
+      function addSpecificItem(id, pt, en) {
+        let count = "1";
+        if (id === "-1") count = "";
+        saveHistoryState();
+        loadedItemsRaw.push({
+          id: parseInt(id),
+          count,
+          isFavorited: false,
+          name_ptbr: pt,
+          name_eng: en,
+        });
 
-        function updateTitles() {
-            const baseTitle = document.getElementById('customListTitleInput').value.trim();
-            const position = document.getElementById('listNumberPosition').value;
-            const numberFormat = document.getElementById('listNumberFormat').value.trim();
-            const hideLists = !baseTitle || document.getElementById('hideListTitles').checked;
-            const tables = document.getElementById('tablesArea');
-            const pageTitle = document.getElementById('pageTitle');
-            pageTitle.textContent = document.getElementById('customPageTitleInput').value.trim();
-            pageTitle.hidden = !pageTitle.textContent || document.getElementById('hidePageTitle').checked;
-            tables.classList.toggle('hide-table-headers', document.getElementById('hideTableHeaders').checked);
-            tables.querySelectorAll('.table-title').forEach((title, index) => {
-                const number = numberFormat.replaceAll('{n}', index + 1);
-                title.hidden = hideLists;
-                if (hideLists) title.textContent = '';
-                else if (!number || position === 'hidden') title.textContent = baseTitle;
-                else if (position === 'before') title.textContent = `${number} ${baseTitle}`;
-                else if (position === 'after') title.textContent = `${baseTitle} ${number}`;
-                else title.textContent = baseTitle;
+        addRowInput.value = "";
+        dropdown.style.display = "none";
+        buildSegmentedTables();
+
+        setTimeout(() => {
+          const wrappers = document.querySelectorAll(".table-wrapper");
+          if (wrappers.length > 0) {
+            wrappers[wrappers.length - 1].scrollIntoView({
+              behavior: "smooth",
+              block: "end",
             });
+          }
+        }, 100);
+      }
+
+      function addNewItemManual() {
+        const query = addRowInput.value.toLowerCase().trim();
+        if (!query) return;
+
+        for (const [id, data] of Object.entries(itemDatabase)) {
+          if (
+            id === query ||
+            data.pt.toLowerCase() === query ||
+            data.en.toLowerCase() === query
+          ) {
+            addSpecificItem(id, data.pt, data.en);
+            return;
+          }
+        }
+        alert(
+          "Item exato não encontrado. Digite e selecione na lista suspensa.",
+        );
+      }
+
+      addRowInput.addEventListener("input", function () {
+        const query = this.value.toLowerCase().trim();
+        dropdown.innerHTML = "";
+
+        if (!query) {
+          dropdown.style.display = "none";
+          return;
         }
 
-        function saveHistoryState() {
-            const clone = JSON.parse(JSON.stringify(loadedItemsRaw));
-            undoHistoryStack.push(clone);
-            if (undoHistoryStack.length > 30) undoHistoryStack.shift();
-            updateUndoButtonUI();
+        let matches = [];
+        for (const [id, data] of Object.entries(itemDatabase)) {
+          if (
+            id.includes(query) ||
+            data.pt.toLowerCase().includes(query) ||
+            data.en.toLowerCase().includes(query)
+          ) {
+            matches.push({ id, ...data });
+            if (matches.length > 40) break;
+          }
         }
 
-        function undoAction() {
-            if (undoHistoryStack.length === 0) return;
-            loadedItemsRaw = undoHistoryStack.pop();
-            buildSegmentedTables();
-            updateUndoButtonUI();
-        }
+        if (matches.length > 0) {
+          matches.forEach((match) => {
+            const div = document.createElement("div");
+            div.className = "autocomplete-item";
+            const imgUrl = `sprites/Item_${match.id}.png`;
 
-        const addRowInput = document.getElementById('addRowInput');
-        const dropdown = document.getElementById('autocompleteDropdown');
-
-        function addSpecificItem(id, pt, en) {
-            let count = '1';
-            if (id === '-1') count = ''
-            saveHistoryState();
-            loadedItemsRaw.push({
-                id: parseInt(id),
-                count,
-                isFavorited: false,
-                name_ptbr: pt,
-                name_eng: en
-            });
-
-            addRowInput.value = '';
-            dropdown.style.display = 'none';
-            buildSegmentedTables();
-
-            setTimeout(() => {
-                const wrappers = document.querySelectorAll('.table-wrapper');
-                if (wrappers.length > 0) {
-                    wrappers[wrappers.length - 1].scrollIntoView({ behavior: 'smooth', block: 'end' });
-                }
-            }, 100);
-        }
-
-        function addNewItemManual() {
-            const query = addRowInput.value.toLowerCase().trim();
-            if (!query) return;
-
-            for (const [id, data] of Object.entries(itemDatabase)) {
-                if (id === query || data.pt.toLowerCase() === query || data.en.toLowerCase() === query) {
-                    addSpecificItem(id, data.pt, data.en);
-                    return;
-                }
-            }
-            alert("Item exato não encontrado. Digite e selecione na lista suspensa.");
-        }
-
-        addRowInput.addEventListener('input', function () {
-            const query = this.value.toLowerCase().trim();
-            dropdown.innerHTML = '';
-
-            if (!query) {
-                dropdown.style.display = 'none';
-                return;
-            }
-
-            let matches = [];
-            for (const [id, data] of Object.entries(itemDatabase)) {
-                if (id.includes(query) || data.pt.toLowerCase().includes(query) || data.en.toLowerCase().includes(query)) {
-                    matches.push({ id, ...data });
-                    if (matches.length > 40) break;
-                }
-            }
-
-            if (matches.length > 0) {
-                matches.forEach(match => {
-                    const div = document.createElement('div');
-                    div.className = 'autocomplete-item';
-                    const imgUrl = `sprites/Item_${match.id}.png`;
-
-                    div.innerHTML = `
+            div.innerHTML = `
                         <div class="auto-icon-wrapper">
                             <img src="${imgUrl}" class="auto-icon" onerror="this.parentElement.style.display='none'">
                         </div>
@@ -1195,206 +1577,232 @@
                         </div>
                     `;
 
-                    div.addEventListener('click', () => addSpecificItem(match.id, match.pt, match.en));
-                    dropdown.appendChild(div);
-                });
-                dropdown.style.display = 'block';
-            } else {
-                dropdown.style.display = 'none';
-            }
-        });
+            div.addEventListener("click", () =>
+              addSpecificItem(match.id, match.pt, match.en),
+            );
+            dropdown.appendChild(div);
+          });
+          dropdown.style.display = "block";
+        } else {
+          dropdown.style.display = "none";
+        }
+      });
 
-        document.addEventListener('click', function (e) {
-            if (e.target !== addRowInput && e.target !== dropdown) {
-                dropdown.style.display = 'none';
-            }
-        });
+      document.addEventListener("click", function (e) {
+        if (e.target !== addRowInput && e.target !== dropdown) {
+          dropdown.style.display = "none";
+        }
+      });
 
-        addRowInput.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                addNewItemManual();
-            }
-        });
+      addRowInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addNewItemManual();
+        }
+      });
 
-        function exportToJson() {
-            if (loadedItemsRaw.length === 0) {
-                alert("O inventário está vazio!");
-                return;
-            }
-
-            const exportData = {
-                items: loadedItemsRaw.map(item => ({
-                    id: parseInt(item.id),
-                    count: parseInt(item.count) || 1,
-                    isFavorited: !!item.isFavorited
-                }))
-            };
-
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportData, null, 4));
-            const downloadAnchorNode = document.createElement('a');
-            downloadAnchorNode.setAttribute("href", dataStr);
-            downloadAnchorNode.setAttribute("download", "terraria_inventory.json");
-            document.body.appendChild(downloadAnchorNode);
-            downloadAnchorNode.click();
-            downloadAnchorNode.remove();
+      function exportToJson() {
+        if (loadedItemsRaw.length === 0) {
+          alert("O inventário está vazio!");
+          return;
         }
 
-        function moveItemUp(globalIndex) {
-            if (globalIndex <= 0) return;
-            saveHistoryState();
-            const temp = loadedItemsRaw[globalIndex];
-            loadedItemsRaw[globalIndex] = loadedItemsRaw[globalIndex - 1];
-            loadedItemsRaw[globalIndex - 1] = temp;
-            buildSegmentedTables();
-        }
+        const exportData = {
+          items: loadedItemsRaw.map((item) => ({
+            id: parseInt(item.id),
+            count: parseInt(item.count) || 1,
+            isFavorited: !!item.isFavorited,
+          })),
+        };
 
-        function moveItemDown(globalIndex) {
-            if (globalIndex >= loadedItemsRaw.length - 1) return;
-            saveHistoryState();
-            const temp = loadedItemsRaw[globalIndex];
-            loadedItemsRaw[globalIndex] = loadedItemsRaw[globalIndex + 1];
-            loadedItemsRaw[globalIndex + 1] = temp;
-            buildSegmentedTables();
-        }
+        const dataStr =
+          "data:text/json;charset=utf-8," +
+          encodeURIComponent(JSON.stringify(exportData, null, 4));
+        const downloadAnchorNode = document.createElement("a");
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "terraria_inventory.json");
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+      }
 
-        document.getElementById('invFile').addEventListener('change', function (e) {
-            const file = e.target.files[0];
-            if (!file) return;
+      function moveItemUp(globalIndex) {
+        if (globalIndex <= 0) return;
+        saveHistoryState();
+        const temp = loadedItemsRaw[globalIndex];
+        loadedItemsRaw[globalIndex] = loadedItemsRaw[globalIndex - 1];
+        loadedItemsRaw[globalIndex - 1] = temp;
+        buildSegmentedTables();
+      }
 
-            if (file.name)
-                fileName = file.name.replace('.json', '');
+      function moveItemDown(globalIndex) {
+        if (globalIndex >= loadedItemsRaw.length - 1) return;
+        saveHistoryState();
+        const temp = loadedItemsRaw[globalIndex];
+        loadedItemsRaw[globalIndex] = loadedItemsRaw[globalIndex + 1];
+        loadedItemsRaw[globalIndex + 1] = temp;
+        buildSegmentedTables();
+      }
 
-            const reader = new FileReader();
-            reader.onload = function (evt) {
-                try {
-                    const data = JSON.parse(evt.target.result);
+      document
+        .getElementById("invFile")
+        .addEventListener("change", function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
 
-                    if (data.items && Array.isArray(data.items)) {
-                        document.getElementById('invBox').classList.add('loaded');
-                        document.getElementById('invTitle').innerText = "✓ Inventário Lido";
+          if (file.name) fileName = file.name.replace(".json", "");
 
-                        loadedItemsRaw = data.items.filter(item => item && item.id).map(item => {
-                            const dbItem = itemDatabase[item.id] || { pt: "Item não catalogado", en: "Unknown Item" };
-                            return {
-                                id: item.id,
-                                count: item.count,
-                                isFavorited: item.isFavorited || false,
-                                name_ptbr: dbItem.pt,
-                                name_eng: dbItem.en
-                            };
-                        });
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            try {
+              const data = JSON.parse(evt.target.result);
 
-                        undoHistoryStack = [];
-                        updateUndoButtonUI();
-                        buildSegmentedTables();
-                    } else {
-                        alert('Formato de inventário inválido.');
-                    }
-                } catch (err) {
-                    alert('Erro ao ler o arquivo de inventário.');
-                }
-            };
-            reader.readAsText(file);
-            this.value = '';
+              if (data.items && Array.isArray(data.items)) {
+                document.getElementById("invBox").classList.add("loaded");
+                document.getElementById("invTitle").innerText =
+                  "✓ Inventário Lido";
+
+                loadedItemsRaw = data.items
+                  .filter((item) => item && item.id)
+                  .map((item) => {
+                    const dbItem = itemDatabase[item.id] || {
+                      pt: "Item não catalogado",
+                      en: "Unknown Item",
+                    };
+                    return {
+                      id: item.id,
+                      count: item.count,
+                      isFavorited: item.isFavorited || false,
+                      name_ptbr: dbItem.pt,
+                      name_eng: dbItem.en,
+                    };
+                  });
+
+                undoHistoryStack = [];
+                updateUndoButtonUI();
+                buildSegmentedTables();
+              } else {
+                alert("Formato de inventário inválido.");
+              }
+            } catch (err) {
+              alert("Erro ao ler o arquivo de inventário.");
+            }
+          };
+          reader.readAsText(file);
+          this.value = "";
         });
 
-        function buildSegmentedTables() {
-            const container = document.getElementById('tablesArea');
-            if (!container) return;
-            container.innerHTML = '';
+      function buildSegmentedTables() {
+        const container = document.getElementById("tablesArea");
+        if (!container) return;
+        container.innerHTML = "";
 
-            const searchFilter = document.getElementById('searchBox').value.toLowerCase();
-            const itemsPerBlock = Math.max(1, parseInt(document.getElementById('itemsPerBlock').value) || 10);
-            const highlightFavorites = document.getElementById('showFavCheck').checked;
-            const invertLang = document.getElementById('invertLangCheck').checked;
+        const searchFilter = document
+          .getElementById("searchBox")
+          .value.toLowerCase();
+        const itemsPerBlock = Math.max(
+          1,
+          parseInt(document.getElementById("itemsPerBlock").value) || 10,
+        );
+        const highlightFavorites =
+          document.getElementById("showFavCheck").checked;
+        const invertLang = document.getElementById("invertLangCheck").checked;
 
-            const idLabel = document.getElementById('colIdName').value;
-            const imgLabel = document.getElementById('colImgName').value;
-            const ptLabel = document.getElementById('colPtName').value;
-            const enLabel = document.getElementById('colEnName').value;
-            const qtdLabel = document.getElementById('colQtdName').value;
-            const actionLabel = document.getElementById('colActionName').value;
+        const filteredItems = loadedItemsRaw.filter((item) => {
+          return (
+            item.id.toString().includes(searchFilter) ||
+            item.name_ptbr.toLowerCase().includes(searchFilter) ||
+            item.name_eng.toLowerCase().includes(searchFilter)
+          );
+        });
 
-            const filteredItems = loadedItemsRaw.filter(item => {
-                return item.id.toString().includes(searchFilter) ||
-                    item.name_ptbr.toLowerCase().includes(searchFilter) ||
-                    item.name_eng.toLowerCase().includes(searchFilter);
-            });
+        const totalItemsCount = loadedItemsRaw.length;
+        const filteredItemsCount = filteredItems.length;
+        document.getElementById("itemCounterDisplay").innerText =
+          `Exibindo ${filteredItemsCount} de ${totalItemsCount} itens`;
 
-            const totalItemsCount = loadedItemsRaw.length;
-            const filteredItemsCount = filteredItems.length;
-            document.getElementById('itemCounterDisplay').innerText = `Exibindo ${filteredItemsCount} de ${totalItemsCount} itens`;
+        if (loadedItemsRaw.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">Inventário Vazio. Adicione itens acima ou carregue um arquivo .json.</div>';
+          return;
+        }
 
-            if (loadedItemsRaw.length === 0) {
-                container.innerHTML = '<div class="empty-state">Inventário Vazio. Adicione itens acima ou carregue um arquivo .json.</div>';
-                return;
-            }
+        if (filteredItems.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">Nenhum item correspondente encontrado na busca.</div>';
+          return;
+        }
 
-            if (filteredItems.length === 0) {
-                container.innerHTML = '<div class="empty-state">Nenhum item correspondente encontrado na busca.</div>';
-                return;
-            }
+        for (let i = 0; i < filteredItems.length; i += itemsPerBlock) {
+          const chunk = filteredItems.slice(i, i + itemsPerBlock);
 
-            for (let i = 0; i < filteredItems.length; i += itemsPerBlock) {
-                const chunk = filteredItems.slice(i, i + itemsPerBlock);
+          const frame = document.createElement("div");
+          frame.className = "table-frame";
+          const wrapper = document.createElement("div");
+          wrapper.className = `table-wrapper ${highlightFavorites ? "show-fav" : ""}`;
 
-                const wrapper = document.createElement('div');
-                wrapper.className = `table-wrapper ${highlightFavorites ? 'show-fav' : ''}`;
+          const title = document.createElement("div");
+          title.className = "table-title";
+          wrapper.appendChild(title);
 
-                const title = document.createElement('div');
-                title.className = 'table-title';
-                wrapper.appendChild(title);
+          const tableHolder = document.createElement("div");
+          tableHolder.className = "table-rounded-holder";
 
-                const tableHolder = document.createElement('div');
-                tableHolder.className = 'table-rounded-holder';
-
-                const table = document.createElement('table');
-                table.innerHTML = `
+          const table = document.createElement("table");
+          table.innerHTML = `
+                <colgroup>
+                    <col class="col-id">
+                    <col class="col-img">
+                    <col class="col-name">
+                    <col class="col-qtd">
+                    <col class="col-action">
+                </colgroup>
                 <thead>
                     <tr>
-                        <th class="col-id th-label-id text-right" style="width: 10%">${idLabel}</th>
-                        <th class="col-img th-label-img" style="width: 10%; text-align: center;">${imgLabel}</th>
-                        <th class="col-name th-label-name" style="width: 55%">
-                            ${invertLang ? enLabel : ptLabel}
-                        </th>
-                        <th class="col-qtd th-label-qtd text-right" style="width: 10%">${qtdLabel}</th>
-                        <th class="col-action th-label-action text-center" style="width: 15%">${actionLabel}</th>
+                        <th class="col-id th-label-id text-right"></th>
+                        <th class="col-img th-label-img text-center"></th>
+                        <th class="col-name th-label-name"></th>
+                        <th class="col-qtd th-label-qtd text-right"></th>
+                        <th class="col-action th-label-action text-center"></th>
                     </tr>
                 </thead>
                 <tbody></tbody>
             `;
 
-                const tbody = table.querySelector('tbody');
+          const tbody = table.querySelector("tbody");
 
-                chunk.forEach((item) => {
-                    const globalIndex = loadedItemsRaw.indexOf(item);
-                    let formattedCount = Number(item.count).toLocaleString('pt-BR');
+          chunk.forEach((item) => {
+            const globalIndex = loadedItemsRaw.indexOf(item);
+            let formattedCount = Number(item.count).toLocaleString("pt-BR");
 
-                    if (item.count === '') formattedCount = ''
+            if (item.count === "") formattedCount = "";
 
-                    let imageUrl = `sprites/Item_${item.id}.png`;
+            let imageUrl = `sprites/Item_${item.id}.png`;
 
-                    const row = document.createElement('tr');
-                    if (item.isFavorited) row.className = 'favorited';
-                    const isFav = item.isFavorited ? 'active' : '';
-                    const isFirst = globalIndex === 0;
-                    const isLast = globalIndex === loadedItemsRaw.length - 1;
+            const row = document.createElement("tr");
+            if (item.isFavorited) row.className = "favorited";
+            const isFav = item.isFavorited ? "active" : "";
+            const isFirst = globalIndex === 0;
+            const isLast = globalIndex === loadedItemsRaw.length - 1;
 
-                    const ptClass = invertLang ? 'secondary-text' : 'primary-text';
-                    const enClass = invertLang ? 'primary-text' : 'secondary-text';
-                    const starHtml = `<span class="star">★</span>`;
+            const ptClass = invertLang ? "secondary-text" : "primary-text";
+            const enClass = invertLang ? "primary-text" : "secondary-text";
+            const starHtml = `<span class="star">★</span>`;
 
-                    const ptHtml = `<div class="name-pt ${ptClass}" contenteditable="true" data-field="name_ptbr" data-index="${globalIndex}">${!invertLang ? starHtml : ''}${item.name_ptbr}</div>`;
-                    const enHtml = `<div class="name-en ${enClass}" contenteditable="true" data-field="name_eng" data-index="${globalIndex}">${invertLang ? starHtml : ''}${item.name_eng}</div>`;
+            const ptHtml = `<div class="name-pt ${ptClass}" contenteditable="true" data-field="name_ptbr" data-index="${globalIndex}">${!invertLang ? starHtml : ""}${item.name_ptbr}</div>`;
+            const enHtml = `<div class="name-en ${enClass}" contenteditable="true" data-field="name_eng" data-index="${globalIndex}">${invertLang ? starHtml : ""}${item.name_eng}</div>`;
 
-                    row.innerHTML = `
+            row.innerHTML = `
                     <td class="col-id text-right" contenteditable="true" data-field="id" data-index="${globalIndex}"><span class="id-badge">${item.id}</span></td>
                     <td class="col-img text-center">
-                        ${item.name_eng !== "Unknown Item" ? `
+                        ${
+                          item.name_eng !== "Unknown Item"
+                            ? `
                         <div class="icon-wrapper">
                             <img class="item-sprite" src="${imageUrl}" alt="${item.name_eng}" onerror="this.parentElement.style.display='none';">
-                        </div>` : ''}
+                        </div>`
+                            : ""
+                        }
                     </td>
                     <td class="col-name">
                         <div class="col-name-container">
@@ -1407,229 +1815,353 @@
                             <span class="star-btn ${isFav}" onclick="toggleFavorite(${globalIndex})" title="Favoritar">★</span>
                             <span class="delete-btn" onclick="removeItemFromInventory(${globalIndex})" title="Remover">×</span>
                             <div class="col-action-order">
-                                <button class="move-btn" onclick="moveItemUp(${globalIndex})" ${isFirst ? 'disabled' : ''} title="Subir">▲</button>
-                                <button class="move-btn" onclick="moveItemDown(${globalIndex})" ${isLast ? 'disabled' : ''} title="Descer">▼</button>
+                                <button class="move-btn" onclick="moveItemUp(${globalIndex})" ${isFirst ? "disabled" : ""} title="Subir">▲</button>
+                                <button class="move-btn" onclick="moveItemDown(${globalIndex})" ${isLast ? "disabled" : ""} title="Descer">▼</button>
                             </div>
                         </div>
                     </td>
                 `;
-                    tbody.appendChild(row);
-                });
+            tbody.appendChild(row);
+          });
 
-                tableHolder.appendChild(table);
-                wrapper.appendChild(tableHolder);
-                container.appendChild(wrapper);
-            }
-
-            updateTitles();
-            updateColumnVisibility();
-            attachEditEvents();
-            applyWidthConfiguration();
-            applyFontConfiguration();
+          tableHolder.appendChild(table);
+          wrapper.appendChild(tableHolder);
+          frame.appendChild(wrapper);
+          container.appendChild(frame);
         }
 
-        function updateColumnVisibility() {
-            const target = document.getElementById('tablesArea');
-            if (!target) return;
+        updateTitles();
+        updateTableHeaderLabels();
+        updateColumnVisibility();
+        attachEditEvents();
+        applyWidthConfiguration();
+        applyFontConfiguration();
+      }
 
-            const checkboxes = document.querySelectorAll('.column-toggles input[type="checkbox"]');
-            checkboxes.forEach(cb => {
-                const colAttr = cb.getAttribute('data-col');
-                if (colAttr) {
-                    const className = `hide-col-${colAttr}`;
-                    if (!cb.checked) {
-                        target.classList.add(className);
-                    } else {
-                        target.classList.remove(className);
-                    }
+      function updateColumnVisibility() {
+        const target = document.getElementById("tablesArea");
+        if (!target) return;
+
+        const checkboxes = document.querySelectorAll(
+          '.column-toggles input[type="checkbox"]',
+        );
+        checkboxes.forEach((cb) => {
+          const colAttr = cb.getAttribute("data-col");
+          if (colAttr) {
+            const className = `hide-col-${colAttr}`;
+            if (!cb.checked) {
+              target.classList.add(className);
+            } else {
+              target.classList.remove(className);
+            }
+          }
+        });
+        scheduleTableLayout();
+        saveSettingsToStorage();
+      }
+
+      function updateUndoButtonUI() {
+        const btn = document.getElementById("undoBtn");
+        if (!btn) return;
+        btn.disabled = undoHistoryStack.length === 0;
+      }
+
+      window.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+          if (document.activeElement.tagName !== "INPUT") {
+            e.preventDefault();
+            undoAction();
+          }
+        }
+      });
+
+      function attachEditEvents() {
+        const editableCells = document.querySelectorAll(
+          '[contenteditable="true"]',
+        );
+
+        editableCells.forEach((cell) => {
+          cell.addEventListener("input", scheduleTableLayout);
+          cell.addEventListener("blur", function () {
+            const index = parseInt(this.getAttribute("data-index"));
+            const field = this.getAttribute("data-field");
+
+            let newValue = this.innerText
+              .replace(/[\n\r]/g, "")
+              .replace("★", "")
+              .trim();
+
+            if (field === "id" || field === "count") {
+              newValue =
+                parseInt(newValue.replace(/\./g, "")) ||
+                loadedItemsRaw[index][field];
+            }
+
+            if (loadedItemsRaw[index][field] !== newValue) {
+              saveHistoryState();
+
+              loadedItemsRaw[index][field] = newValue;
+
+              if (field === "name_eng" || field === "id") {
+                if (field === "id") {
+                  const dbItem = itemDatabase[newValue] || {
+                    pt: "Item não catalogado",
+                    en: "Unknown Item",
+                  };
+                  loadedItemsRaw[index].name_ptbr = dbItem.pt;
+                  loadedItemsRaw[index].name_eng = dbItem.en;
                 }
+                buildSegmentedTables();
+              } else {
+                const totalItemsCount = loadedItemsRaw.length;
+                const filteredItemsCount = document
+                  .getElementById("tablesArea")
+                  .querySelectorAll("tbody tr").length;
+                document.getElementById("itemCounterDisplay").innerText =
+                  `Exibindo ${filteredItemsCount} de ${totalItemsCount} itens`;
+              }
+            }
+            scheduleTableLayout();
+          });
+
+          cell.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              this.blur();
+            }
+          });
+        });
+      }
+
+      const settingsTabs = Array.from(
+        settingsForm.querySelectorAll('[role="tab"]'),
+      );
+      function selectSettingsTab(selectedTab) {
+        settingsTabs.forEach((tab) => {
+          const active = tab === selectedTab;
+          tab.setAttribute("aria-selected", active);
+          tab.tabIndex = active ? 0 : -1;
+          document.getElementById(tab.getAttribute("aria-controls")).hidden =
+            !active;
+        });
+      }
+
+      settingsTabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => selectSettingsTab(tab));
+        tab.addEventListener("keydown", (event) => {
+          const last = settingsTabs.length - 1;
+          const next = {
+            ArrowLeft: index === 0 ? last : index - 1,
+            ArrowRight: index === last ? 0 : index + 1,
+            Home: 0,
+            End: last,
+          }[event.key];
+          if (!Number.isInteger(next)) return;
+          event.preventDefault();
+          selectSettingsTab(settingsTabs[next]);
+          settingsTabs[next].focus();
+        });
+      });
+
+      settingsForm.addEventListener("submit", (event) =>
+        event.preventDefault(),
+      );
+
+      document.getElementById("saveSettings").addEventListener("click", () => {
+        const data = {
+          format: settingsFormat,
+          version: 1,
+          settings: readSettings(),
+        };
+        const link = document.createElement("a");
+        link.href =
+          "data:application/json;charset=utf-8," +
+          encodeURIComponent(JSON.stringify(data, null, 2));
+        link.download = "terraria-configuracoes.json";
+        link.click();
+        settingsStatus.textContent = "Download das configurações iniciado.";
+      });
+
+      const settingsFile = document.getElementById("settingsFile");
+      document
+        .getElementById("openSettings")
+        .addEventListener("click", () => settingsFile.click());
+      settingsFile.addEventListener("change", async () => {
+        const [file] = settingsFile.files;
+        settingsFile.value = "";
+        if (!file) return;
+        let data;
+        try {
+          data = JSON.parse(await file.text());
+          if (
+            data?.format !== settingsFormat ||
+            data.version !== 1 ||
+            !data.settings ||
+            typeof data.settings !== "object" ||
+            Array.isArray(data.settings)
+          )
+            throw new Error();
+        } catch {
+          settingsStatus.textContent =
+            "Arquivo incompatível. Escolha um JSON gerado em Salvar configurações.";
+          return;
+        }
+        applySettings(data.settings);
+        buildSegmentedTables();
+        saveSettingsToStorage();
+        settingsStatus.textContent = "Configurações carregadas.";
+      });
+
+      document.getElementById("resetSettings").addEventListener("click", () => {
+        applySettings();
+        buildSegmentedTables();
+        saveSettingsToStorage();
+        settingsStatus.textContent = "Configurações restauradas para o padrão.";
+      });
+
+      document
+        .querySelectorAll(".column-toggles input[data-col]")
+        .forEach((checkbox) => {
+          checkbox.addEventListener("change", updateColumnVisibility);
+        });
+
+      document.querySelectorAll(".col-name-input").forEach((input) => {
+        input.addEventListener("input", () => {
+          updateTableHeaderLabels();
+          saveSettingsToStorage();
+        });
+      });
+
+      document.getElementById("titleOptions").addEventListener("input", () => {
+        updateTitles();
+        saveSettingsToStorage();
+      });
+
+      document.getElementById("themeOptions").addEventListener("input", () => {
+        applyTheme();
+        saveSettingsToStorage();
+      });
+
+      document
+        .getElementById("invertLangCheck")
+        .addEventListener("change", () => {
+          buildSegmentedTables();
+          saveSettingsToStorage();
+        });
+      document.getElementById("itemsPerBlock").addEventListener("input", () => {
+        buildSegmentedTables();
+        saveSettingsToStorage();
+      });
+      document.getElementById("showFavCheck").addEventListener("change", () => {
+        buildSegmentedTables();
+        saveSettingsToStorage();
+      });
+      document.getElementById("searchBox").addEventListener("input", () => {
+        buildSegmentedTables();
+        saveSettingsToStorage();
+      });
+
+      document
+        .getElementById("tableWidthInput")
+        .addEventListener("input", () => {
+          applyWidthConfiguration();
+          saveSettingsToStorage();
+        });
+
+      document.getElementById("fontSizeInput").addEventListener("input", () => {
+        applyFontConfiguration();
+        saveSettingsToStorage();
+      });
+      document.getElementById("iconSizeInput").addEventListener("input", () => {
+        applyIconSizeConfiguration();
+        saveSettingsToStorage();
+      });
+
+      function removeItemFromInventory(globalIndex) {
+        saveHistoryState();
+        loadedItemsRaw.splice(globalIndex, 1);
+        buildSegmentedTables();
+
+        const totalItemsCount = loadedItemsRaw.length;
+        const filteredItemsCount = document.querySelectorAll(
+          "#tablesArea tbody tr",
+        ).length;
+        document.getElementById("itemCounterDisplay").innerText =
+          `Exibindo ${filteredItemsCount} de ${totalItemsCount} itens`;
+      }
+
+      function toggleFavorite(globalIndex) {
+        saveHistoryState();
+        loadedItemsRaw[globalIndex].isFavorited =
+          !loadedItemsRaw[globalIndex].isFavorited;
+        buildSegmentedTables();
+      }
+
+      async function downloadTablesImage() {
+        if (loadedItemsRaw.length === 0) {
+          alert("O inventário está vazio!");
+          return;
+        }
+
+        const frames = tablesArea.querySelectorAll(".table-frame");
+        if (!frames.length) {
+          alert("Nenhum item corresponde ao filtro atual.");
+          return;
+        }
+
+        const btn = document.getElementById("printBtnButton");
+        const oldText = btn.innerText;
+        btn.disabled = true;
+
+        try {
+          await document.fonts.ready;
+          updateTableLayout();
+          for (const [index, frame] of frames.entries()) {
+            btn.innerText = `Salvando (${index + 1}/${frames.length})...`;
+
+            const dataUrl = await htmlToImage.toPng(frame, {
+              pixelRatio: 2,
+              width: frame.offsetWidth + 64,
+              height: frame.offsetHeight + 64,
+              style: {
+                margin: "0",
+                maxWidth: "none",
+                padding: "32px",
+                backgroundColor:
+                  document.documentElement.style.getPropertyValue(
+                    "--page-bg",
+                  ) || "transparent",
+                boxSizing: "border-box",
+              },
             });
-            saveSettingsToStorage();
+
+            const link = document.createElement("a");
+            link.download = `${fileName}_${index + 1}.png`;
+            link.href = dataUrl;
+            link.click();
+
+            // Fôlego para o navegador engatilhar o download antes de iniciar a captura da próxima imagem
+            await new Promise((resolve) => setTimeout(resolve, 400));
+          }
+        } catch (error) {
+          console.error("Erro ao exportar a imagem:", error);
+          alert("Erro ao exportar o PNG.");
+        } finally {
+          btn.innerText = oldText;
+          btn.disabled = false;
         }
+      }
 
-        function updateUndoButtonUI() {
-            const btn = document.getElementById('undoBtn');
-            if (!btn) return;
-            btn.disabled = (undoHistoryStack.length === 0);
-        }
+      let observedWidth;
+      new ResizeObserver(([entry]) => {
+        const width = entry.contentRect.width;
+        if (width !== observedWidth) scheduleTableLayout();
+        observedWidth = width;
+      }).observe(tablesArea);
+      document.fonts.ready.then(scheduleTableLayout);
 
-        window.addEventListener('keydown', function (e) {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-                if (document.activeElement.tagName !== 'INPUT') {
-                    e.preventDefault();
-                    undoAction();
-                }
-            }
-        });
-
-        function attachEditEvents() {
-            const editableCells = document.querySelectorAll('[contenteditable="true"]');
-
-            editableCells.forEach(cell => {
-                cell.addEventListener('blur', function () {
-                    const index = parseInt(this.getAttribute('data-index'));
-                    const field = this.getAttribute('data-field');
-
-                    let newValue = this.innerText.replace(/[\n\r]/g, "").replace('★', '').trim();
-
-                    if (field === 'id' || field === 'count') {
-                        newValue = parseInt(newValue.replace(/\./g, '')) || loadedItemsRaw[index][field];
-                    }
-
-                    if (loadedItemsRaw[index][field] !== newValue) {
-                        saveHistoryState();
-
-                        loadedItemsRaw[index][field] = newValue;
-
-                        if (field === 'name_eng' || field === 'id') {
-                            if (field === 'id') {
-                                const dbItem = itemDatabase[newValue] || { pt: "Item não catalogado", en: "Unknown Item" };
-                                loadedItemsRaw[index].name_ptbr = dbItem.pt;
-                                loadedItemsRaw[index].name_eng = dbItem.en;
-                            }
-                            buildSegmentedTables();
-                        } else {
-                            const totalItemsCount = loadedItemsRaw.length;
-                            const filteredItemsCount = document.getElementById('tablesArea').querySelectorAll('tbody tr').length;
-                            document.getElementById('itemCounterDisplay').innerText = `Exibindo ${filteredItemsCount} de ${totalItemsCount} itens`;
-                        }
-                    }
-
-                });
-
-                cell.addEventListener('keydown', function (e) {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        this.blur();
-                    }
-                });
-            });
-        }
-
-        document.querySelectorAll('.column-toggles input[type="checkbox"]').forEach(checkbox => {
-            checkbox.addEventListener('change', updateColumnVisibility);
-        });
-
-        document.querySelectorAll('.col-name-input').forEach(input => {
-            input.addEventListener('input', updateTableHeaderLabels);
-        });
-
-        document.getElementById('titleOptions').addEventListener('input', () => {
-            updateTitles();
-            saveSettingsToStorage();
-        });
-
-        document.getElementById('themeOptions').addEventListener('input', () => {
-            applyTheme();
-            saveSettingsToStorage();
-        });
-
-        document.getElementById('resetTheme').addEventListener('click', () => {
-            document.querySelectorAll('#themeOptions input').forEach(input => input.value = input.defaultValue);
-            applyTheme();
-            saveSettingsToStorage();
-        });
-
-        document.getElementById('invertLangCheck').addEventListener('change', () => { buildSegmentedTables(); updateTableHeaderLabels(); });
-        document.getElementById('itemsPerBlock').addEventListener('input', () => { buildSegmentedTables(); saveSettingsToStorage(); });
-        document.getElementById('showFavCheck').addEventListener('change', () => { buildSegmentedTables(); saveSettingsToStorage(); });
-        document.getElementById('searchBox').addEventListener('input', () => { buildSegmentedTables(); saveSettingsToStorage(); });
-
-        document.getElementById('tableWidthInput').addEventListener('input', () => {
-            applyWidthConfiguration();
-            saveSettingsToStorage();
-        });
-
-        document.getElementById('fontSizeInput').addEventListener('input', () => {
-            applyFontConfiguration();
-            saveSettingsToStorage();
-        });
-        document.getElementById('iconSizeInput').addEventListener('input', () => {
-            applyIconSizeConfiguration();
-            saveSettingsToStorage();
-        });
-
-        function removeItemFromInventory(globalIndex) {
-            saveHistoryState();
-            loadedItemsRaw.splice(globalIndex, 1);
-            buildSegmentedTables();
-
-            const totalItemsCount = loadedItemsRaw.length;
-            const filteredItemsCount = document.querySelectorAll('#tablesArea tbody tr').length;
-            document.getElementById('itemCounterDisplay').innerText = `Exibindo ${filteredItemsCount} de ${totalItemsCount} itens`;
-        }
-
-        function toggleFavorite(globalIndex) {
-            saveHistoryState();
-            loadedItemsRaw[globalIndex].isFavorited = !loadedItemsRaw[globalIndex].isFavorited;
-            buildSegmentedTables();
-        }
-
-        async function downloadTablesImage() {
-            if (loadedItemsRaw.length === 0) {
-                alert("O inventário está vazio!");
-                return;
-            }
-
-            const btn = document.getElementById('printBtnButton');
-            const oldText = btn.innerText;
-            btn.disabled = true;
-
-            const targetArea = document.getElementById('tablesArea');
-            const wrappers = targetArea.querySelectorAll('.table-wrapper');
-            const total = wrappers.length;
-
-            try {
-                for (let i = 0; i < total; i++) {
-                    btn.innerText = `Salvando (${i + 1}/${total})...`;
-
-                    // Oculta todas as tabelas, mostra apenas a tabela atual do loop
-                    wrappers.forEach((w, index) => {
-                        w.style.display = index === i ? 'block' : 'none';
-                    });
-
-                    // Pequeno intervalo para o navegador aplicar a visibilidade (reflow seguro)
-                    await new Promise(resolve => setTimeout(resolve, 100));
-
-                    const currentWidth = targetArea.offsetWidth;
-                    const currentHeight = targetArea.offsetHeight;
-
-                    const dataUrl = await htmlToImage.toPng(targetArea, {
-                        pixelRatio: 2,
-                        width: currentWidth + 64,
-                        height: currentHeight + 32,
-                        style: {
-                            margin: '0',
-                            maxWidth: 'none',
-                            padding: '32px',
-                            backgroundColor: document.documentElement.style.getPropertyValue('--page-bg') || 'transparent',
-                            boxSizing: 'border-box'
-                        }
-                    });
-
-                    const link = document.createElement('a');
-                    link.download = `${fileName}_${i + 1}.png`;
-                    link.href = dataUrl;
-                    link.click();
-
-                    // Fôlego para o navegador engatilhar o download antes de iniciar a captura da próxima imagem
-                    await new Promise(resolve => setTimeout(resolve, 400));
-                }
-            } catch (error) {
-                console.error('Erro ao exportar a imagem:', error);
-                alert("Erro ao exportar o PNG.");
-            } finally {
-                // Restaura a exibição normal de todas as tabelas e o estado do botão
-                wrappers.forEach(w => w.style.display = '');
-                btn.innerText = oldText;
-                btn.disabled = false;
-            }
-        }
-
-        loadSettingsFromStorage();
-        loadExternalDatabase();
+      loadSettingsFromStorage();
+      loadExternalDatabase();
     </script>
-
-</body>
-
+  </body>
 </html>
