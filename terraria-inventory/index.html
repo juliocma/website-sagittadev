@@ -28,7 +28,7 @@
         body {
             font-family: 'Andy', 'Segoe UI', Tahoma, sans-serif;
             font-weight: bold;
-            background: #0f1423 url('https://www.transparenttextures.com/patterns/black-thread.png');
+            background: var(--page-bg, #0f1423) url('https://www.transparenttextures.com/patterns/black-thread.png');
             color: var(--text-color);
             margin: 0;
             padding: 20px;
@@ -45,7 +45,7 @@
             background-color: var(--container-bg);
             padding: 25px 30px;
             border-radius: var(--radius);
-            border: 4px solid #2d3b68;
+            border: 4px solid var(--panel-border, #2d3b68);
             box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 8px 25px rgba(0, 0, 0, 0.7);
             margin-bottom: 25px;
         }
@@ -176,6 +176,34 @@
         .list-title-input {
             width: 160px;
             text-align: left !important;
+        }
+
+        .appearance-row {
+            justify-content: flex-start;
+        }
+
+        .appearance-row .block-config {
+            flex-wrap: wrap;
+        }
+
+        .block-config select {
+            padding: 6px;
+            background-color: var(--slot-bg);
+            border: 2px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 5px;
+            font: inherit;
+        }
+
+        .block-config input[type="color"] {
+            width: 36px;
+            height: 29px;
+            padding: 2px;
+            cursor: pointer;
+        }
+
+        #listNumberHelp {
+            font-size: 16px;
         }
 
         .reset-width-btn {
@@ -499,7 +527,7 @@
             background-color: var(--container-bg);
             padding: 28px 28px;
             border-radius: var(--radius);
-            border: 4px solid #2d3b68;
+            border: 4px solid var(--panel-border, #2d3b68);
             box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 8px 25px rgba(0, 0, 0, 0.7);
         }
 
@@ -535,7 +563,7 @@
         }
 
         th {
-            background-color: #141a2e;
+            background-color: var(--header-bg, #141a2e);
             color: var(--accent-color);
             border-bottom: 3px solid var(--border-color);
             font-size: calc(var(--table-font-size) + 2px);
@@ -620,7 +648,7 @@
         }
 
         .id-badge {
-            color: #8fa3db;
+            color: var(--custom-text-color, #8fa3db);
             font-family: monospace;
         }
 
@@ -668,7 +696,7 @@
 
         .secondary-text {
             font-size: calc(var(--table-font-size) - 4px);
-            color: #a0a6b8;
+            color: var(--custom-text-color, #a0a6b8);
             font-weight: normal;
             font-style: italic;
             opacity: 0.9;
@@ -711,6 +739,10 @@
             display: none !important;
         }
 
+        .hide-table-headers thead {
+            display: none;
+        }
+
         .empty-state {
             text-align: center;
             font-size: 24px;
@@ -724,7 +756,7 @@
 <body>
 
     <div class="block-panel" id="uploadPanelBlock">
-        <h1>Analisador de Inventario</h1>
+        <h1 id="pageTitle">Analisador de Inventário</h1>
         <div class="upload-section">
             <div class="file-box" id="invBox" onclick="document.getElementById('invFile').click()">
                 <span class="box-title" id="invTitle">Carregar Inventário Base (.json)</span>
@@ -781,10 +813,45 @@
                 </div>
                 <button class="reset-width-btn" onclick="resetToDefaultWidth()">Padrão</button>
 
-                <div class="block-config">
-                    <span>Título:</span>
+            </div>
+
+            <hr class="divider">
+
+            <div class="controls-row appearance-row" id="titleOptions">
+                <label class="block-config">
+                    Título da página
+                    <input type="text" id="customPageTitleInput" class="list-title-input" value="Analisador de Inventário">
+                </label>
+                <label class="block-config">
+                    Título da lista
                     <input type="text" id="customListTitleInput" class="list-title-input" value="Lista de Itens">
-                </div>
+                </label>
+                <label class="block-config">
+                    Numeração da lista
+                    <select id="listNumberPosition">
+                        <option value="after">Depois do título</option>
+                        <option value="before">Antes do título</option>
+                        <option value="hidden">Oculta</option>
+                    </select>
+                </label>
+                <label class="block-config">
+                    Formato do contador
+                    <input type="text" id="listNumberFormat" class="list-title-input" value="#{n}" aria-describedby="listNumberHelp">
+                    <small id="listNumberHelp">{n} = número da lista</small>
+                </label>
+                <label class="options-box"><input type="checkbox" id="hidePageTitle"> Ocultar título da página</label>
+                <label class="options-box"><input type="checkbox" id="hideListTitles"> Ocultar títulos das listas</label>
+                <label class="options-box"><input type="checkbox" id="hideTableHeaders"> Ocultar nomes das colunas</label>
+            </div>
+
+            <div class="controls-row appearance-row" id="themeOptions">
+                <label class="block-config">Texto <input type="color" id="textColor" value="#ffffff"></label>
+                <label class="block-config">Títulos <input type="color" id="titleColor" value="#daae3b"></label>
+                <label class="block-config">Fundo da página <input type="color" id="pageColor" value="#0f1423"></label>
+                <label class="block-config">Fundo da lista <input type="color" id="panelColor" value="#1c2038"></label>
+                <label class="block-config">Fundo da tabela <input type="color" id="tableColor" value="#141929"></label>
+                <label class="block-config">Bordas <input type="color" id="borderColor" value="#3b4b7c"></label>
+                <button class="reset-width-btn" id="resetTheme" type="button">Restaurar cores</button>
             </div>
 
             <hr class="divider">
@@ -853,6 +920,15 @@
         let undoHistoryStack = [];
         let fileName = 'inventory'
 
+        const themeVariables = {
+            textColor: ['--text-color', '--custom-text-color'],
+            titleColor: ['--accent-color'],
+            pageColor: ['--page-bg'],
+            panelColor: ['--container-bg'],
+            tableColor: ['--slot-bg', '--header-bg', '--row-hover'],
+            borderColor: ['--border-color', '--panel-border']
+        };
+
         async function loadExternalDatabase() {
             try {
                 const response = await fetch('items.json');
@@ -868,7 +944,6 @@
                     });
                     console.log("Banco de dados local sincronizado!");
 
-                    loadSettingsFromStorage();
                     buildSegmentedTables();
                 }
             } catch (err) {
@@ -876,14 +951,20 @@
             }
         }
 
-        loadExternalDatabase();
-
         function saveSettingsToStorage() {
             const settings = {
                 searchBox: document.getElementById('searchBox').value,
                 itemsPerBlock: document.getElementById('itemsPerBlock').value,
                 tableWidthInput: document.getElementById('tableWidthInput').value,
                 customListTitle: document.getElementById('customListTitleInput').value,
+                customPageTitle: document.getElementById('customPageTitleInput').value,
+                listNumberPosition: document.getElementById('listNumberPosition').value,
+                listNumberFormat: document.getElementById('listNumberFormat').value,
+                hidePageTitle: document.getElementById('hidePageTitle').checked,
+                hideListTitles: document.getElementById('hideListTitles').checked,
+                hideTableHeaders: document.getElementById('hideTableHeaders').checked,
+                colors: Object.fromEntries([...document.querySelectorAll('#themeOptions input')]
+                    .map(input => [input.id, input.value])),
                 showFavCheck: document.getElementById('showFavCheck').checked,
                 invertLangCheck: document.getElementById('invertLangCheck').checked,
                 fontSizeInput: document.getElementById('fontSizeInput')?.value || '20',
@@ -909,20 +990,24 @@
         }
 
         function loadSettingsFromStorage() {
-            const raw = localStorage.getItem('terraria_editor_settings');
-            if (!raw) {
-                applyWidthConfiguration();
-                applyFontConfiguration();
-                applyIconSizeConfiguration();
-                return;
-            }
-
             try {
+                const raw = localStorage.getItem('terraria_editor_settings');
+                if (!raw) return;
                 const settings = JSON.parse(raw);
                 document.getElementById('searchBox').value = settings.searchBox || '';
                 document.getElementById('itemsPerBlock').value = settings.itemsPerBlock || '10';
                 document.getElementById('tableWidthInput').value = settings.tableWidthInput || '1000';
-                document.getElementById('customListTitleInput').value = settings.customListTitle || 'Lista de Itens';
+                document.getElementById('customListTitleInput').value = settings.customListTitle ?? 'Lista de Itens';
+                document.getElementById('customPageTitleInput').value = settings.customPageTitle ?? 'Analisador de Inventário';
+                document.getElementById('listNumberPosition').value = settings.listNumberPosition || 'after';
+                document.getElementById('listNumberFormat').value = settings.listNumberFormat ?? '#{n}';
+                document.getElementById('hidePageTitle').checked = settings.hidePageTitle === true;
+                document.getElementById('hideListTitles').checked = settings.hideListTitles === true;
+                document.getElementById('hideTableHeaders').checked = settings.hideTableHeaders === true;
+                document.querySelectorAll('#themeOptions input').forEach(input => {
+                    const color = settings.colors?.[input.id];
+                    if (/^#[0-9a-f]{6}$/i.test(color)) input.value = color;
+                });
                 document.getElementById('showFavCheck').checked = settings.showFavCheck || false;
                 document.getElementById('invertLangCheck').checked = settings.invertLangCheck || false;
                 document.getElementById('fontSizeInput').value = settings.fontSizeInput || '20';
@@ -946,11 +1031,14 @@
                     document.getElementById('colActionName').value = settings.columnNames.action || 'Ação';
                 }
 
+            } catch (e) {
+                console.error("Erro ao ler dados do localStorage", e);
+            } finally {
                 applyWidthConfiguration();
                 applyFontConfiguration();
                 applyIconSizeConfiguration();
-            } catch (e) {
-                console.error("Erro ao ler dados do localStorage", e);
+                applyTheme();
+                updateTitles();
             }
         }
 
@@ -991,12 +1079,33 @@
             saveSettingsToStorage();
         }
 
-        function updateCustomListTitles() {
-            const baseTitle = document.getElementById('customListTitleInput').value || 'Lista de Itens';
-            document.querySelectorAll('.table-title').forEach((el, index) => {
-                el.innerText = `${baseTitle} #${index + 1}`;
+        function applyTheme() {
+            const theme = document.documentElement.style;
+            for (const [id, variables] of Object.entries(themeVariables)) {
+                const input = document.getElementById(id);
+                variables.forEach(variable => theme.setProperty(variable, input.value === input.defaultValue ? '' : input.value));
+            }
+        }
+
+        function updateTitles() {
+            const baseTitle = document.getElementById('customListTitleInput').value.trim();
+            const position = document.getElementById('listNumberPosition').value;
+            const numberFormat = document.getElementById('listNumberFormat').value.trim();
+            const hideLists = !baseTitle || document.getElementById('hideListTitles').checked;
+            const tables = document.getElementById('tablesArea');
+            const pageTitle = document.getElementById('pageTitle');
+            pageTitle.textContent = document.getElementById('customPageTitleInput').value.trim();
+            pageTitle.hidden = !pageTitle.textContent || document.getElementById('hidePageTitle').checked;
+            tables.classList.toggle('hide-table-headers', document.getElementById('hideTableHeaders').checked);
+            tables.querySelectorAll('.table-title').forEach((title, index) => {
+                const number = numberFormat.replaceAll('{n}', index + 1);
+                title.hidden = hideLists;
+                if (hideLists) title.textContent = '';
+                else if (!number || position === 'hidden') title.textContent = baseTitle;
+                else if (position === 'before') title.textContent = `${number} ${baseTitle}`;
+                else if (position === 'after') title.textContent = `${baseTitle} ${number}`;
+                else title.textContent = baseTitle;
             });
-            saveSettingsToStorage();
         }
 
         function saveHistoryState() {
@@ -1196,7 +1305,7 @@
             container.innerHTML = '';
 
             const searchFilter = document.getElementById('searchBox').value.toLowerCase();
-            const itemsPerBlock = parseInt(document.getElementById('itemsPerBlock').value) || 10;
+            const itemsPerBlock = Math.max(1, parseInt(document.getElementById('itemsPerBlock').value) || 10);
             const highlightFavorites = document.getElementById('showFavCheck').checked;
             const invertLang = document.getElementById('invertLangCheck').checked;
 
@@ -1206,7 +1315,6 @@
             const enLabel = document.getElementById('colEnName').value;
             const qtdLabel = document.getElementById('colQtdName').value;
             const actionLabel = document.getElementById('colActionName').value;
-            const customTitleBase = document.getElementById('customListTitleInput').value || 'Lista de Itens';
 
             const filteredItems = loadedItemsRaw.filter(item => {
                 return item.id.toString().includes(searchFilter) ||
@@ -1228,7 +1336,6 @@
                 return;
             }
 
-            let blockIndex = 1;
             for (let i = 0; i < filteredItems.length; i += itemsPerBlock) {
                 const chunk = filteredItems.slice(i, i + itemsPerBlock);
 
@@ -1237,7 +1344,6 @@
 
                 const title = document.createElement('div');
                 title.className = 'table-title';
-                title.innerText = `${customTitleBase} #${blockIndex}`;
                 wrapper.appendChild(title);
 
                 const tableHolder = document.createElement('div');
@@ -1302,7 +1408,7 @@
                             <span class="delete-btn" onclick="removeItemFromInventory(${globalIndex})" title="Remover">×</span>
                             <div class="col-action-order">
                                 <button class="move-btn" onclick="moveItemUp(${globalIndex})" ${isFirst ? 'disabled' : ''} title="Subir">▲</button>
-                                <button class="move-btn" onclick="moveItemDown(${globalIndex})" ${isLast ? 'disabled' : ''} title="Descer">▼</button>                
+                                <button class="move-btn" onclick="moveItemDown(${globalIndex})" ${isLast ? 'disabled' : ''} title="Descer">▼</button>
                             </div>
                         </div>
                     </td>
@@ -1313,9 +1419,9 @@
                 tableHolder.appendChild(table);
                 wrapper.appendChild(tableHolder);
                 container.appendChild(wrapper);
-                blockIndex++;
             }
 
+            updateTitles();
             updateColumnVisibility();
             attachEditEvents();
             applyWidthConfiguration();
@@ -1408,7 +1514,21 @@
             input.addEventListener('input', updateTableHeaderLabels);
         });
 
-        document.getElementById('customListTitleInput').addEventListener('input', updateCustomListTitles);
+        document.getElementById('titleOptions').addEventListener('input', () => {
+            updateTitles();
+            saveSettingsToStorage();
+        });
+
+        document.getElementById('themeOptions').addEventListener('input', () => {
+            applyTheme();
+            saveSettingsToStorage();
+        });
+
+        document.getElementById('resetTheme').addEventListener('click', () => {
+            document.querySelectorAll('#themeOptions input').forEach(input => input.value = input.defaultValue);
+            applyTheme();
+            saveSettingsToStorage();
+        });
 
         document.getElementById('invertLangCheck').addEventListener('change', () => { buildSegmentedTables(); updateTableHeaderLabels(); });
         document.getElementById('itemsPerBlock').addEventListener('input', () => { buildSegmentedTables(); saveSettingsToStorage(); });
@@ -1482,8 +1602,7 @@
                             margin: '0',
                             maxWidth: 'none',
                             padding: '32px',
-                            //background: "#0f1423 url('https://www.transparenttextures.com/patterns/black-thread.png')",
-                            //borderRadius: '15px',
+                            backgroundColor: document.documentElement.style.getPropertyValue('--page-bg') || 'transparent',
                             boxSizing: 'border-box'
                         }
                     });
@@ -1506,6 +1625,9 @@
                 btn.disabled = false;
             }
         }
+
+        loadSettingsFromStorage();
+        loadExternalDatabase();
     </script>
 
 </body>
