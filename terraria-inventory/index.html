@@ -20,18 +20,26 @@
         --fav-color: #ff3b3b;
         --slot-bg: #141929;
         --radius: 10px;
+        --table-radius: 10px;
         --table-font-size: 20px;
         --icon-size: 1;
+        --shadow-opacity: 100%;
+        --text-shadow: color-mix(in srgb, var(--text-shadow-color, #000) var(--shadow-opacity), transparent);
+        --panel-shadow-inner: color-mix(in srgb, var(--panel-shadow-color, #000) calc(var(--shadow-opacity) * 0.8), transparent);
+        --panel-shadow-outer: color-mix(in srgb, var(--panel-shadow-color, #000) calc(var(--shadow-opacity) * 0.7), transparent);
       }
+
+      html { background: #0c111c; }
 
       body {
         font-family: "Andy", "Segoe UI", Tahoma, sans-serif;
         font-weight: bold;
-        background: var(--page-bg, #0f1423)
-          url("https://www.transparenttextures.com/patterns/black-thread.png");
+        background: var(--page-bg, radial-gradient(ellipse at 50% 0%, #26354f 0%, #141e30 52%, #0c111c 100%)) fixed;
         color: var(--text-color);
         margin: 0;
         padding: 20px;
+        min-height: 100vh;
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -47,8 +55,8 @@
         border-radius: var(--radius);
         border: 4px solid var(--panel-border, #2d3b68);
         box-shadow:
-          inset 0 0 20px rgba(0, 0, 0, 0.8),
-          0 8px 25px rgba(0, 0, 0, 0.7);
+          inset 0 0 20px var(--panel-shadow-inner),
+          0 8px 25px var(--panel-shadow-outer);
         margin-bottom: 25px;
       }
 
@@ -58,12 +66,18 @@
         font-size: 42px;
         margin-top: 0;
         margin-bottom: 20px;
-        text-shadow: 3px 3px 0px #000;
+        text-shadow: 3px 3px 0px var(--text-shadow);
         letter-spacing: 2px;
       }
 
-      .upload-section {
-        width: 100%;
+      .page-header {
+        padding-block: 12px;
+        margin-bottom: 18px;
+      }
+
+      .page-header h1 {
+        font-size: clamp(28px, 4vw, 38px);
+        margin: 0;
       }
 
       .file-box {
@@ -72,22 +86,24 @@
         align-items: center;
         justify-content: center;
         border: 3px dashed var(--border-color);
-        padding: 35px 15px;
+        width: 100%;
+        max-width: 1000px;
+        box-sizing: border-box;
+        margin: 0 auto;
+        padding: 26px 15px;
         border-radius: var(--radius);
         background-color: var(--slot-bg);
         cursor: pointer;
-        transition: all 0.2s ease;
-        text-shadow: 2px 2px 0px #000;
+        font: inherit;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+        text-shadow: 2px 2px 0px var(--text-shadow);
       }
+
+      .file-box[hidden] { display: none; }
 
       .file-box:hover {
         border-color: var(--accent-color);
         background-color: #192035;
-      }
-
-      .file-box.loaded {
-        border-color: #00e676;
-        background-color: #122420;
       }
 
       input[type="file"] {
@@ -141,10 +157,65 @@
       }
 
       .settings-actions {
-        justify-content: flex-start;
-        gap: 10px;
-        padding-bottom: 0;
-        border-top: 2px dashed var(--border-color);
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        padding: 0 0 12px;
+      }
+
+      .settings-actions .settings-btn {
+        font-size: 16px;
+        padding: 6px 3px;
+        white-space: nowrap;
+        min-width: 0;
+      }
+
+      .settings-actions .settings-btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      .editor-workspace {
+        display: grid;
+        grid-template-columns: clamp(328px, 30%, 420px) minmax(0, 1fr);
+        align-items: start;
+        gap: 18px;
+        width: 100%;
+        max-width: 1580px;
+      }
+
+      #settingsForm {
+        position: sticky;
+        top: 16px;
+        z-index: 10;
+        max-height: calc(100dvh - 32px);
+        overflow: auto;
+        padding: 16px;
+        margin: 0;
+        scrollbar-width: thin;
+      }
+
+      .settings-toggle {
+        display: none;
+      }
+
+      .preview-pane { min-width: 0; }
+
+      .preview-pane .table-tools { margin-inline: auto; }
+
+      #settingsStatus { grid-column: 1 / -1; }
+      #settingsStatus:empty { display: none; }
+
+      @media (max-width: 850px) {
+        .editor-workspace { grid-template-columns: minmax(0, 1fr); }
+        #settingsForm { top: 8px; max-height: 46dvh; padding: 10px 14px; }
+        .settings-toggle { display: inline-block; margin-bottom: 12px; }
+        #settingsForm.settings-collapsed > :not(.settings-toggle) { display: none; }
+        #settingsForm.settings-collapsed .settings-toggle { margin-bottom: 0; }
+      }
+
+      @media (max-width: 390px) {
+        .settings-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
 
       #settingsStatus:not(:empty) {
@@ -182,7 +253,7 @@
         font-family: "Andy", sans-serif;
         font-size: 22px;
         font-weight: bold;
-        text-shadow: 1px 1px 0px #000;
+        text-shadow: 1px 1px 0px var(--text-shadow);
         transition: border-color 0.2s;
       }
 
@@ -196,7 +267,7 @@
         align-items: center;
         gap: 10px;
         font-size: 20px;
-        text-shadow: 1px 1px 0px #000;
+        text-shadow: 1px 1px 0px var(--text-shadow);
       }
 
       .block-config input {
@@ -220,12 +291,79 @@
         text-align: left !important;
       }
 
-      .appearance-row {
-        justify-content: flex-start;
+      .settings-fields {
+        display: grid;
+        justify-items: start;
+        gap: 12px;
+        padding: 16px 0;
       }
 
-      .appearance-row .block-config {
+      .settings-fields .block-config {
+        display: grid;
+        grid-template-columns: minmax(115px, 1fr) minmax(0, 1fr);
+      }
+
+      #themeOptions > .block-config { width: 100%; }
+
+      .title-setting {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 4px 8px;
+        align-items: center;
+        width: min(100%, 248px);
+      }
+
+      .title-setting .list-title-input {
+        min-width: 0;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .title-setting input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--accent-color);
+        cursor: pointer;
+      }
+
+      .title-setting .field-help {
+        grid-column: 2;
+        font-size: 16px;
+      }
+
+      .color-control {
+        display: flex;
+        align-items: center;
         flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .block-config .hex-color {
+        width: 10ch;
+        font: 600 14px monospace;
+        text-transform: uppercase;
+      }
+
+      .shadow-intensity {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .block-config input[type="range"] {
+        width: min(130px, 100%);
+        padding: 0;
+        margin: 0;
+        accent-color: var(--accent-color);
+      }
+
+      @media (max-width: 520px) {
+        .settings-fields .block-config {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 5px;
+        }
       }
 
       .block-config select {
@@ -237,16 +375,90 @@
         font: inherit;
       }
 
-      .block-config input[type="color"] {
-        width: 36px;
-        height: 29px;
-        padding: 2px;
+      .color-swatch, .color-alpha {
+        --checker: conic-gradient(#aaa 25%, #eee 0 50%, #aaa 0 75%, #eee 0) 0 0 / 12px 12px;
+      }
+
+      .color-swatch {
+        width: 42px;
+        height: 36px;
+        border: 2px solid var(--border-color);
+        border-radius: 5px;
+        background: linear-gradient(var(--swatch-color), var(--swatch-color)), var(--checker);
         cursor: pointer;
       }
 
-      #listNumberHelp {
-        font-size: 16px;
+      .color-swatch[aria-expanded="true"] { border-color: var(--accent-color); }
+
+      .color-editor {
+        display: grid;
+        gap: 9px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background: var(--slot-bg);
       }
+
+      .color-editor[hidden] { display: none; }
+
+      .color-plane {
+        position: relative;
+        height: 118px;
+        border: 1px solid var(--border-color);
+        border-radius: 5px;
+        touch-action: none;
+        cursor: crosshair;
+        background: linear-gradient(0deg, #000, transparent), linear-gradient(90deg, #fff, transparent), hsl(var(--picker-hue, 0) 100% 50%);
+      }
+
+      .color-marker {
+        position: absolute;
+        width: 11px;
+        height: 11px;
+        border: 2px solid white;
+        border-radius: 50%;
+        box-shadow: 0 0 0 1px black;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+
+      .color-slider {
+        display: grid;
+        grid-template-columns: 84px minmax(0, 1fr) 42px;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .color-slider input {
+        appearance: none;
+        width: 100%;
+        margin: 0;
+        height: 14px;
+        border-radius: 7px;
+        cursor: pointer;
+      }
+
+      .color-slider input::-webkit-slider-thumb {
+        appearance: none;
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        border: 2px solid white;
+        background: #202537;
+      }
+
+      .color-slider input::-moz-range-thumb {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        border: 2px solid white;
+        background: #202537;
+      }
+
+      .color-hue { background: linear-gradient(90deg, red, yellow, lime, cyan, blue, magenta, red); }
+      .color-alpha { background: linear-gradient(90deg, transparent, var(--alpha-color, #000)), var(--checker); }
 
       .settings-btn {
         background-color: #3b4b7c;
@@ -258,7 +470,7 @@
         font-weight: bold;
         border-radius: var(--radius);
         cursor: pointer;
-        text-shadow: 1px 1px 0px #000;
+        text-shadow: 1px 1px 0px var(--text-shadow);
         box-shadow: 0 4px 0px #171d31;
         transition: background 0.1s;
       }
@@ -282,7 +494,7 @@
         font-weight: bold;
         border-radius: var(--radius);
         cursor: pointer;
-        text-shadow: 1px 1px 0px #000;
+        text-shadow: 1px 1px 0px var(--text-shadow);
         box-shadow: 0 4px 0px #114214;
         transition: background 0.1s;
         white-space: nowrap;
@@ -329,7 +541,7 @@
         overflow-y: auto;
         z-index: 1000;
         display: none;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8);
+        box-shadow: 0 8px 25px var(--panel-shadow-inner);
       }
 
       .autocomplete-item {
@@ -371,7 +583,7 @@
       .auto-text {
         flex: 1;
         font-size: 20px;
-        text-shadow: 1px 1px 0px #000;
+        text-shadow: 1px 1px 0px var(--text-shadow);
         display: flex;
         flex-direction: column;
         line-height: 1.1;
@@ -391,12 +603,16 @@
 
       .column-toggles {
         width: 100%;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px;
+        display: grid;
+        justify-items: start;
+        gap: 12px;
         font-size: 18px;
-        text-shadow: 1px 1px 0px #000;
+        text-shadow: 1px 1px 0px var(--text-shadow);
       }
+
+      .column-toggles .options-box { width: min(100%, 248px); }
+      .column-toggles input[type="checkbox"] { flex: 0 0 18px; }
+      .column-toggles .col-name-input { flex: 1; }
 
       .options-box {
         display: flex;
@@ -419,11 +635,14 @@
         background-color: rgba(20, 25, 41, 0.6);
         border: 1px solid var(--border-color);
         color: var(--text-color);
-        padding: 4px 8px;
+        padding: 6px 8px;
         border-radius: 4px;
         font-family: "Andy", sans-serif;
-        font-size: 16px;
-        width: 110px;
+        font-size: 18px;
+        width: min(220px, 100%);
+        min-width: 0;
+        height: 36px;
+        box-sizing: border-box;
         font-weight: bold;
         transition: border-color 0.2s;
       }
@@ -453,7 +672,7 @@
       .item-counter-text {
         font-size: 22px;
         color: #8fa3db;
-        text-shadow: 1px 1px 0px #000;
+        text-shadow: 1px 1px 0px var(--text-shadow);
         user-select: none;
       }
 
@@ -463,6 +682,19 @@
         gap: 12px;
         justify-content: flex-end;
         flex-wrap: wrap;
+      }
+
+      .json-actions {
+        display: flex;
+        gap: 8px;
+        max-width: 100%;
+      }
+
+      .json-actions button { padding-inline: 10px; }
+
+      @media (max-width: 430px) {
+        .table-tools { padding-inline: 14px; }
+        .json-actions button { padding-inline: 8px; font-size: 18px; }
       }
 
       .print-btn {
@@ -475,16 +707,16 @@
         font-weight: bold;
         border-radius: var(--radius);
         cursor: pointer;
-        text-shadow: 1px 1px 0px #000;
+        text-shadow: 1px 1px 0px var(--text-shadow);
         box-shadow: 0 4px 0px #401a0a;
         transition: background 0.1s;
       }
 
-      .print-btn:hover {
+      .print-btn:hover:not(:disabled) {
         background-color: #bd5f2b;
       }
 
-      .print-btn:active {
+      .print-btn:active:not(:disabled) {
         transform: translateY(4px);
         box-shadow: none;
       }
@@ -499,17 +731,32 @@
         font-weight: bold;
         border-radius: var(--radius);
         cursor: pointer;
-        text-shadow: 1px 1px 0px #000;
+        text-shadow: 1px 1px 0px var(--text-shadow);
         box-shadow: 0 4px 0px #0a2f6b;
         transition: background 0.1s;
       }
 
-      .export-json-btn:hover {
+      .export-json-btn:hover:not(:disabled) {
         background-color: #2196f3;
       }
 
-      .export-json-btn:active {
+      .export-json-btn:active:not(:disabled) {
         transform: translateY(4px);
+        box-shadow: none;
+      }
+
+      .import-json-btn {
+        background-color: #28466f;
+        border-color: #365b8b;
+        box-shadow: 0 4px 0px #172b47;
+      }
+
+      .import-json-btn:hover:not(:disabled) { background-color: #365b8b; }
+
+      .export-json-btn:disabled,
+      .print-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
         box-shadow: none;
       }
 
@@ -523,7 +770,7 @@
         font-weight: bold;
         border-radius: var(--radius);
         cursor: pointer;
-        text-shadow: 1px 1px 0px #000;
+        text-shadow: 1px 1px 0px var(--text-shadow);
         box-shadow: 0 4px 0px #21242e;
         transition: all 0.1s;
       }
@@ -575,25 +822,25 @@
       .table-wrapper {
         background-color: var(--container-bg);
         padding: 28px 28px;
-        border-radius: var(--radius);
+        border-radius: var(--table-radius);
         border: 4px solid var(--panel-border, #2d3b68);
         box-shadow:
-          inset 0 0 20px rgba(0, 0, 0, 0.8),
-          0 8px 25px rgba(0, 0, 0, 0.7);
+          inset 0 0 20px var(--panel-shadow-inner),
+          0 8px 25px var(--panel-shadow-outer);
       }
 
       .table-title {
         font-size: 24px;
         color: var(--accent-color);
         margin-bottom: 12px;
-        text-shadow: 2px 2px 0px #000;
+        text-shadow: 2px 2px 0px var(--text-shadow);
         letter-spacing: 1px;
       }
 
       .table-rounded-holder {
         width: 100%;
         box-sizing: border-box;
-        border-radius: var(--radius);
+        border-radius: var(--table-radius);
         overflow: hidden;
         border: 3px solid var(--border-color);
       }
@@ -623,7 +870,7 @@
       td {
         padding: 14px 18px;
         text-align: left;
-        text-shadow: 2px 2px 0px #000;
+        text-shadow: 2px 2px 0px var(--text-shadow);
         vertical-align: middle;
         padding-right: 24px;
         overflow-wrap: anywhere;
@@ -840,352 +1087,364 @@
         font-size: 24px;
         color: #8fa3db;
         padding: 40px;
-        text-shadow: 1px 1px 0px #000;
+        text-shadow: 1px 1px 0px var(--text-shadow);
       }
     </style>
   </head>
 
   <body>
-    <div class="block-panel" id="uploadPanelBlock">
+    <header class="block-panel page-header">
       <h1 id="pageTitle">Analisador de Inventário</h1>
-      <div class="upload-section">
+    </header>
+
+    <main class="editor-workspace">
+      <form class="block-panel" id="settingsForm" aria-label="Configurações da lista">
+        <button class="settings-btn settings-toggle" id="settingsToggle" type="button" aria-expanded="true">
+          Ocultar configurações
+        </button>
+        <div class="controls-row settings-actions">
+          <button class="settings-btn" type="button" id="saveSettings" title="Salvar configurações">Salvar</button>
+          <button class="settings-btn" type="button" id="openSettings" title="Carregar configurações">Carregar</button>
+          <input type="file" id="settingsFile" accept=".json,application/json" />
+          <button class="settings-btn" type="button" id="resetSettings" title="Restaurar padrão">Restaurar</button>
+          <button class="settings-btn" type="button" id="undoSettings" title="Desfazer ajuste (Ctrl+Z)" disabled>Desfazer</button>
+          <span id="settingsStatus" role="status"></span>
+        </div>
         <div
-          class="file-box"
-          id="invBox"
-          onclick="document.getElementById('invFile').click()"
+          class="settings-tabs"
+          role="tablist"
+          aria-label="Configurações da lista"
         >
-          <span class="box-title" id="invTitle"
-            >Carregar Inventário Base (.json)</span
+          <button
+            class="settings-tab"
+            type="button"
+            role="tab"
+            id="layoutTab"
+            aria-controls="layoutPanel"
+            aria-selected="true"
           >
-          <span class="box-desc"
-            >Ou comece a adicionar itens manualmente abaixo</span
+            Layout
+          </button>
+          <button
+            class="settings-tab"
+            type="button"
+            role="tab"
+            id="titlesTab"
+            aria-controls="titlesPanel"
+            aria-selected="false"
+            tabindex="-1"
           >
-          <input type="file" id="invFile" accept=".json" />
+            Títulos
+          </button>
+          <button
+            class="settings-tab"
+            type="button"
+            role="tab"
+            id="columnsTab"
+            aria-controls="columnsPanel"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            Colunas
+          </button>
+          <button
+            class="settings-tab"
+            type="button"
+            role="tab"
+            id="colorsTab"
+            aria-controls="colorsPanel"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            Cores
+          </button>
         </div>
-      </div>
-    </div>
 
-    <form class="block-panel" id="settingsForm">
-      <div
-        class="settings-tabs"
-        role="tablist"
-        aria-label="Configurações da lista"
-      >
-        <button
-          class="settings-tab"
-          type="button"
-          role="tab"
-          id="layoutTab"
-          aria-controls="layoutPanel"
-          aria-selected="true"
-        >
-          Layout
-        </button>
-        <button
-          class="settings-tab"
-          type="button"
-          role="tab"
-          id="titlesTab"
-          aria-controls="titlesPanel"
-          aria-selected="false"
-          tabindex="-1"
-        >
-          Títulos
-        </button>
-        <button
-          class="settings-tab"
-          type="button"
-          role="tab"
-          id="columnsTab"
-          aria-controls="columnsPanel"
-          aria-selected="false"
-          tabindex="-1"
-        >
-          Colunas
-        </button>
-        <button
-          class="settings-tab"
-          type="button"
-          role="tab"
-          id="colorsTab"
-          aria-controls="colorsPanel"
-          aria-selected="false"
-          tabindex="-1"
-        >
-          Cores
-        </button>
-      </div>
-
-      <div id="layoutPanel" role="tabpanel" aria-labelledby="layoutTab">
-        <div class="controls-row appearance-row">
-          <label class="block-config">
-            Fonte (px)
-            <input
-              type="number"
-              id="fontSizeInput"
-              value="16"
-              min="12"
-              max="128"
-              style="width: 60px"
-            />
-          </label>
-          <label class="block-config">
-            Escala do ícone
-            <input
-              type="number"
-              id="iconSizeInput"
-              value="1.1"
-              min="0.1"
-              max="10.0"
-              step="0.1"
-              style="width: 60px"
-            />
-          </label>
-          <label class="block-config">
-            Itens por lista
-            <input type="number" id="itemsPerBlock" value="10" min="1" />
-          </label>
-          <label class="block-config">
-            Largura (px)
-            <input
-              type="number"
-              id="tableWidthInput"
-              value="1000"
-              min="400"
-              step="50"
-            />
-          </label>
-        </div>
-      </div>
-
-      <div id="titlesPanel" role="tabpanel" aria-labelledby="titlesTab" hidden>
-        <div class="controls-row appearance-row" id="titleOptions">
-          <label class="block-config">
-            Título da lista
-            <input
-              type="text"
-              id="customListTitleInput"
-              class="list-title-input"
-              value="Lista de Itens"
-            />
-          </label>
-          <label class="block-config">
-            Numeração da lista
-            <select id="listNumberPosition">
-              <option value="after">Depois do título</option>
-              <option value="before">Antes do título</option>
-              <option value="hidden">Oculta</option>
-            </select>
-          </label>
-          <label class="block-config">
-            Formato do contador
-            <input
-              type="text"
-              id="listNumberFormat"
-              class="list-title-input"
-              value="#{n}"
-              aria-describedby="listNumberHelp"
-            />
-            <small id="listNumberHelp">{n} = número da lista</small>
-          </label>
-          <label class="options-box"
-            ><input type="checkbox" id="hidePageTitle" /> Ocultar título da
-            página</label
-          >
-          <label class="options-box"
-            ><input type="checkbox" id="hideListTitles" /> Ocultar títulos das
-            listas</label
-          >
-          <label class="options-box"
-            ><input type="checkbox" id="hideTableHeaders" /> Ocultar nomes das
-            colunas</label
-          >
-        </div>
-      </div>
-
-      <div
-        id="columnsPanel"
-        role="tabpanel"
-        aria-labelledby="columnsTab"
-        hidden
-      >
-        <div class="controls-row">
-          <div class="column-toggles">
-            <label class="options-box">
-              <input type="checkbox" id="invertLangCheck" />
-              Inverter idioma principal
+        <div id="layoutPanel" role="tabpanel" aria-labelledby="layoutTab">
+          <div class="settings-fields">
+            <label class="block-config">
+              Fonte (px)
+              <input
+                type="number"
+                id="fontSizeInput"
+                value="16"
+                min="12"
+                max="128"
+                style="width: 60px"
+              />
             </label>
-
-            <div class="options-box">
-              <input type="checkbox" id="colIdCheck" checked data-col="id" />
+            <label class="block-config">
+              Escala do ícone
               <input
-                type="text"
-                id="colIdName"
-                class="col-name-input"
-                value="ID"
+                type="number"
+                id="iconSizeInput"
+                value="1.1"
+                min="0.1"
+                max="10.0"
+                step="0.1"
+                style="width: 60px"
               />
-            </div>
-            <div class="options-box">
-              <input type="checkbox" id="colImgCheck" checked data-col="img" />
+            </label>
+            <label class="block-config">
+              Itens por lista
+              <input type="number" id="itemsPerBlock" value="10" min="1" />
+            </label>
+            <label class="block-config">
+              Largura (px)
               <input
-                type="text"
-                id="colImgName"
-                class="col-name-input"
-                value="Ícone"
+                type="number"
+                id="tableWidthInput"
+                value="1000"
+                min="400"
+                step="50"
               />
-            </div>
-            <div class="options-box">
-              <input type="checkbox" id="colPtCheck" checked data-col="pt" />
-              <input
-                type="text"
-                id="colPtName"
-                class="col-name-input"
-                value="Nome em Português"
-              />
-            </div>
-            <div class="options-box">
-              <input type="checkbox" id="colEnCheck" checked data-col="en" />
-              <input
-                type="text"
-                id="colEnName"
-                class="col-name-input"
-                value="English Name"
-              />
-            </div>
-            <div class="options-box">
-              <input type="checkbox" id="colQtdCheck" checked data-col="qtd" />
-              <input
-                type="text"
-                id="colQtdName"
-                class="col-name-input"
-                value="Qtd"
-              />
-            </div>
-            <div class="options-box">
-              <input
-                type="checkbox"
-                id="colActionCheck"
-                checked
-                data-col="action"
-              />
-              <input
-                type="text"
-                id="colActionName"
-                class="col-name-input"
-                value="Ação"
-              />
-            </div>
+            </label>
+            <label class="block-config">
+              Arredondamento (px)
+              <input type="number" id="tableRadiusInput" value="10" min="0" max="80" />
+            </label>
           </div>
         </div>
-      </div>
 
-      <div id="colorsPanel" role="tabpanel" aria-labelledby="colorsTab" hidden>
-        <div class="controls-row appearance-row" id="themeOptions">
-          <label class="block-config"
-            >Texto <input type="color" id="textColor" value="#ffffff"
-          /></label>
-          <label class="block-config"
-            >Títulos <input type="color" id="titleColor" value="#daae3b"
-          /></label>
-          <label class="block-config"
-            >Fundo da página <input type="color" id="pageColor" value="#0f1423"
-          /></label>
-          <label class="block-config"
-            >Fundo da lista <input type="color" id="panelColor" value="#1c2038"
-          /></label>
-          <label class="block-config"
-            >Fundo da tabela
-            <input type="color" id="tableColor" value="#141929"
-          /></label>
-          <label class="block-config"
-            >Bordas <input type="color" id="borderColor" value="#3b4b7c"
-          /></label>
-        </div>
-      </div>
-
-      <div class="controls-row settings-actions">
-        <button class="settings-btn" type="button" id="saveSettings">
-          Salvar configurações
-        </button>
-        <button class="settings-btn" type="button" id="openSettings">
-          Carregar configurações
-        </button>
-        <input type="file" id="settingsFile" accept=".json,application/json" />
-        <button class="settings-btn" type="button" id="resetSettings">
-          Restaurar padrão
-        </button>
-        <span id="settingsStatus" role="status"></span>
-      </div>
-    </form>
-
-    <div class="block-panel table-tools">
-      <div class="controls-row">
-        <div class="autocomplete-container">
-          <input
-            type="text"
-            id="addRowInput"
-            class="search-box"
-            style="width: 100%; border-color: #2e7d32"
-            aria-label="Pesquisar item para adicionar"
-            placeholder="Pesquisar item por ID ou nome em PT/EN..."
-            autocomplete="off"
-          />
-          <div id="autocompleteDropdown" class="autocomplete-dropdown"></div>
-        </div>
-        <button class="add-item-btn" type="button" onclick="addNewItemManual()">
-          + Adicionar Item
-        </button>
-      </div>
-      <div class="controls-row">
-        <input
-          type="text"
-          id="searchBox"
-          class="search-box"
-          form="settingsForm"
-          aria-label="Filtrar itens exibidos"
-          placeholder="Filtrar itens exibidos..."
-        />
-        <label class="options-box">
-          <input type="checkbox" id="showFavCheck" form="settingsForm" />
-          <span class="control-star" aria-hidden="true">★</span>
-          Destacar favoritos
-        </label>
-      </div>
-      <div class="controls-row">
-        <div class="controls-bottom-actions">
-          <div class="item-counter-text" id="itemCounterDisplay">
-            Exibindo 0 de 0 itens
-          </div>
-
-          <div class="button-group">
-            <button
-              class="undo-btn"
-              id="undoBtn"
-              onclick="undoAction()"
-              disabled
+        <div id="titlesPanel" role="tabpanel" aria-labelledby="titlesTab" hidden>
+          <div class="settings-fields" id="titleOptions">
+            <div class="title-setting">
+              <input type="checkbox" id="showListTitle" aria-label="Mostrar título da lista" checked />
+              <input type="text" id="customListTitleInput" class="col-name-input list-title-input" value="Lista de Itens" aria-labelledby="listTitleHelp" />
+              <small class="field-help" id="listTitleHelp">Título da lista</small>
+            </div>
+            <div class="title-setting">
+              <input type="checkbox" id="showListNumber" aria-label="Mostrar contador" checked />
+              <input type="text" id="listNumberFormat" class="col-name-input list-title-input" value="#{n}" aria-label="Formato do contador" aria-describedby="listNumberHelp" />
+              <small class="field-help" id="listNumberHelp">Contador. Use {n} para inserir o número.</small>
+            </div>
+            <label class="block-config">
+              Posição do contador
+              <select id="listNumberPosition">
+                <option value="after">Depois do título</option>
+                <option value="before">Antes do título</option>
+              </select>
+            </label>
+            <label class="options-box"
+              ><input type="checkbox" id="hideTableHeaders" /> Ocultar nomes das
+              colunas</label
             >
-              Desfazer
-            </button>
-            <button class="export-json-btn" onclick="exportToJson()">
-              Exportar JSON
-            </button>
-            <button
-              class="print-btn"
-              id="printBtnButton"
-              onclick="downloadTablesImage()"
-            >
-              Salvar Imagem
-            </button>
           </div>
         </div>
-      </div>
-    </div>
 
-    <div class="tables-panel" id="tablesArea">
-      <div class="empty-state">
-        Inventário Vazio. Adicione itens ou carregue um arquivo .json.
-      </div>
-    </div>
+        <div
+          id="columnsPanel"
+          role="tabpanel"
+          aria-labelledby="columnsTab"
+          hidden
+        >
+          <div class="controls-row">
+            <div class="column-toggles">
+              <label class="options-box">
+                <input type="checkbox" id="invertLangCheck" />
+                Inverter idioma principal
+              </label>
+
+              <div class="options-box">
+                <input type="checkbox" id="colIdCheck" checked data-col="id" />
+                <input
+                  type="text"
+                  id="colIdName"
+                  class="col-name-input"
+                  value="ID"
+                />
+              </div>
+              <div class="options-box">
+                <input type="checkbox" id="colImgCheck" checked data-col="img" />
+                <input
+                  type="text"
+                  id="colImgName"
+                  class="col-name-input"
+                  value="Ícone"
+                />
+              </div>
+              <div class="options-box">
+                <input type="checkbox" id="colPtCheck" checked data-col="pt" />
+                <input
+                  type="text"
+                  id="colPtName"
+                  class="col-name-input"
+                  value="Nome em Português"
+                />
+              </div>
+              <div class="options-box">
+                <input type="checkbox" id="colEnCheck" checked data-col="en" />
+                <input
+                  type="text"
+                  id="colEnName"
+                  class="col-name-input"
+                  value="English Name"
+                />
+              </div>
+              <div class="options-box">
+                <input type="checkbox" id="colQtdCheck" checked data-col="qtd" />
+                <input
+                  type="text"
+                  id="colQtdName"
+                  class="col-name-input"
+                  value="Qtd"
+                />
+              </div>
+              <div class="options-box">
+                <input
+                  type="checkbox"
+                  id="colActionCheck"
+                  checked
+                  data-col="action"
+                />
+                <input
+                  type="text"
+                  id="colActionName"
+                  class="col-name-input"
+                  value="Ação"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="colorsPanel" role="tabpanel" aria-labelledby="colorsTab" hidden>
+          <div class="settings-fields" id="themeOptions">
+            <div class="block-config">
+              <label for="textColor">Texto</label>
+              <input type="text" hidden id="textColor" value="#ffffff" />
+            </div>
+            <div class="block-config">
+              <label for="titleColor">Títulos</label>
+              <input type="text" hidden id="titleColor" value="#daae3b" />
+            </div>
+            <div class="block-config">
+              <label for="pageColor">Fundo da página</label>
+              <input type="text" hidden id="pageColor" value="#0f1423" />
+            </div>
+            <div class="block-config">
+              <label for="panelColor">Fundo da lista</label>
+              <input type="text" hidden id="panelColor" value="#1c2038" />
+            </div>
+            <div class="block-config">
+              <label for="tableColor">Fundo da tabela</label>
+              <input type="text" hidden id="tableColor" value="#141929" />
+            </div>
+            <div class="block-config">
+              <label for="borderColor">Bordas</label>
+              <input type="text" hidden id="borderColor" value="#3b4b7c" />
+            </div>
+            <div class="block-config">
+              <label for="textShadowColor">Sombra do texto</label>
+              <input type="text" hidden id="textShadowColor" value="#000000" />
+            </div>
+            <div class="block-config">
+              <label for="panelShadowColor">Sombra dos painéis</label>
+              <input type="text" hidden id="panelShadowColor" value="#000000" />
+            </div>
+            <div class="block-config">
+              <label for="shadowOpacity">Intensidade da sombra</label>
+              <div class="shadow-intensity">
+                <input type="range" id="shadowOpacity" min="0" max="100" value="100" />
+                <output id="shadowOpacityValue" for="shadowOpacity">100%</output>
+              </div>
+            </div>
+            <div class="color-editor" id="colorEditor" hidden>
+              <button class="color-plane" id="colorPlane" type="button" aria-label="Saturação e brilho. Use as setas para ajustar.">
+                <span class="color-marker" aria-hidden="true"></span>
+              </button>
+              <label class="color-slider">
+                Matiz <input class="color-hue" id="colorHue" type="range" min="0" max="359" value="0" />
+                <output id="colorHueValue" for="colorHue">0°</output>
+              </label>
+              <label class="color-slider">
+                Opacidade <input class="color-alpha" id="colorAlpha" type="range" min="0" max="100" value="100" />
+                <output id="colorAlphaValue" for="colorAlpha">100%</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+      </form>
+
+      <section class="preview-pane" aria-label="Prévia da lista de materiais">
+        <div class="block-panel table-tools">
+          <div class="controls-row">
+            <div class="autocomplete-container">
+              <input
+                type="text"
+                id="addRowInput"
+                class="search-box"
+                style="width: 100%; border-color: #2e7d32"
+                aria-label="Pesquisar item para adicionar"
+                placeholder="Pesquisar item por ID ou nome em PT/EN..."
+                autocomplete="off"
+              />
+              <div id="autocompleteDropdown" class="autocomplete-dropdown"></div>
+            </div>
+            <button class="add-item-btn" type="button" onclick="addNewItemManual()">
+              + Adicionar Item
+            </button>
+          </div>
+          <div class="controls-row">
+            <input
+              type="text"
+              id="searchBox"
+              class="search-box"
+              form="settingsForm"
+              aria-label="Filtrar itens exibidos"
+              placeholder="Filtrar itens exibidos..."
+            />
+            <label class="options-box">
+              <input type="checkbox" id="showFavCheck" form="settingsForm" />
+              <span class="control-star" aria-hidden="true">★</span>
+              Destacar favoritos
+            </label>
+          </div>
+          <div class="controls-row">
+            <div class="controls-bottom-actions">
+              <div class="item-counter-text" id="itemCounterDisplay">
+                Exibindo 0 de 0 itens
+              </div>
+
+              <div class="button-group">
+                <button
+                  class="undo-btn"
+                  id="undoBtn"
+                  onclick="undoAction()"
+                  disabled
+                >
+                  Desfazer
+                </button>
+                <div class="json-actions">
+                  <button class="export-json-btn import-json-btn" type="button" id="importJsonButton" data-import-inventory>
+                    Importar JSON
+                  </button>
+                  <button class="export-json-btn" type="button" id="exportJsonButton" onclick="exportToJson()" disabled>
+                    Exportar JSON
+                  </button>
+                </div>
+                <button
+                  class="print-btn"
+                  id="printBtnButton"
+                  onclick="downloadTablesImage()"
+                  disabled
+                >
+                  Salvar Imagem
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <input type="file" id="invFile" accept=".json,application/json" />
+        <button class="file-box" type="button" id="emptyInventory" data-import-inventory>
+          <span class="box-title">Importar inventário (.json)</span>
+          <span class="box-desc">Ou adicione materiais pelos controles acima</span>
+        </button>
+        <div class="tables-panel" id="tablesArea"></div>
+      </section>
+    </main>
 
     <script>
       let itemDatabase = {};
@@ -1200,11 +1459,21 @@
         panelColor: ["--container-bg"],
         tableColor: ["--slot-bg", "--header-bg", "--row-hover"],
         borderColor: ["--border-color", "--panel-border"],
+        textShadowColor: ["--text-shadow-color"],
+        panelShadowColor: ["--panel-shadow-color"],
       };
 
       const settingsForm = document.getElementById("settingsForm");
       const tablesArea = document.getElementById("tablesArea");
+      const emptyInventory = document.getElementById("emptyInventory");
+      const exportJsonButton = document.getElementById("exportJsonButton");
+      const printButton = document.getElementById("printBtnButton");
       let pendingLayout = 0;
+      const settingsHistory = [];
+      let lastSettingsState;
+      let settingsEditControl;
+      let lastUndoScope = "inventory";
+      const undoSettingsButton = document.getElementById("undoSettings");
       const settingsStatus = document.getElementById("settingsStatus");
       const settingsKey = "terraria_editor_settings";
       const settingsFormat = "terraria-inventory-settings";
@@ -1213,12 +1482,14 @@
         searchBox: "searchBox",
         itemsPerBlock: "itemsPerBlock",
         tableWidthInput: "tableWidthInput",
+        tableRadiusInput: "tableRadiusInput",
         customListTitle: "customListTitleInput",
         listNumberPosition: "listNumberPosition",
         listNumberFormat: "listNumberFormat",
-        hidePageTitle: "hidePageTitle",
-        hideListTitles: "hideListTitles",
+        showListTitle: "showListTitle",
+        showListNumber: "showListNumber",
         hideTableHeaders: "hideTableHeaders",
+        shadowOpacity: "shadowOpacity",
         showFavCheck: "showFavCheck",
         invertLangCheck: "invertLangCheck",
         fontSizeInput: "fontSizeInput",
@@ -1295,6 +1566,37 @@
         }
       }
 
+      function rememberSettingsChange(control) {
+        const current = settingsHistorySnapshot();
+        if (JSON.stringify(current) === JSON.stringify(lastSettingsState)) return;
+        if (!control || settingsEditControl !== control) {
+          settingsHistory.push(lastSettingsState);
+          if (settingsHistory.length > 40) settingsHistory.shift();
+        }
+        settingsEditControl = control;
+        lastSettingsState = current;
+        lastUndoScope = "settings";
+        undoSettingsButton.disabled = false;
+      }
+
+      function settingsHistorySnapshot() {
+        const { searchBox, showFavCheck, ...settings } = readSettings();
+        return settings;
+      }
+
+      function undoSettingsChange() {
+        const previous = settingsHistory.pop();
+        if (!previous) return;
+        settingsEditControl = null;
+        const { searchBox, showFavCheck } = readSettings();
+        applySettings({ ...previous, searchBox, showFavCheck });
+        buildSegmentedTables();
+        lastSettingsState = settingsHistorySnapshot();
+        saveSettingsToStorage();
+        undoSettingsButton.disabled = settingsHistory.length === 0;
+        settingsStatus.textContent = "Ajuste desfeito.";
+      }
+
       function applySettings(settings = {}) {
         settingsForm.reset();
         const applyFields = (fields, values) => {
@@ -1304,8 +1606,11 @@
             if (input.type === "checkbox") {
               if (typeof value === "boolean") input.checked = value;
             } else if (typeof value === "string") {
-              if (input.type === "color" && !/^#[0-9a-f]{6}$/i.test(value))
+              if (Object.hasOwn(themeVariables, id)) {
+                const color = normalizeColor(value);
+                if (color) input.value = color;
                 continue;
+              }
               if (
                 input.type === "select-one" &&
                 !Array.from(input.options).some(
@@ -1323,9 +1628,15 @@
           }
         };
         applyFields(settingsFields, settings);
+        if (typeof settings.showListTitle !== "boolean" && settings.hideListTitles === true)
+          document.getElementById("showListTitle").checked = false;
+        if (typeof settings.showListNumber !== "boolean" && settings.listNumberPosition === "hidden")
+          document.getElementById("showListNumber").checked = false;
         for (const [key, fields] of Object.entries(settingsGroups))
           applyFields(fields, settings[key]);
+        syncColorFields();
         applyWidthConfiguration();
+        applyRadiusConfiguration();
         applyFontConfiguration();
         applyIconSizeConfiguration();
         applyTheme();
@@ -1346,6 +1657,12 @@
         const width = document.getElementById("tableWidthInput").value || 1000;
         tablesArea.style.maxWidth = width + "px";
         scheduleTableLayout();
+      }
+
+      function applyRadiusConfiguration() {
+        const input = document.getElementById("tableRadiusInput");
+        const radius = Math.min(Number(input.max), Math.max(0, Number(input.value || input.defaultValue)));
+        tablesArea.style.setProperty("--table-radius", `${radius}px`);
       }
 
       function applyFontConfiguration() {
@@ -1443,41 +1760,34 @@
             ),
           );
         }
+        const intensity = `${document.getElementById("shadowOpacity").value}%`;
+        theme.setProperty("--shadow-opacity", intensity);
+        document.getElementById("shadowOpacityValue").value = intensity;
       }
 
       function updateTitles() {
-        const baseTitle = document
-          .getElementById("customListTitleInput")
-          .value.trim();
+        const baseTitle = document.getElementById("showListTitle").checked
+          ? document.getElementById("customListTitleInput").value.trim()
+          : "";
         const position = document.getElementById("listNumberPosition").value;
-        const numberFormat = document
-          .getElementById("listNumberFormat")
-          .value.trim();
-        const hideLists =
-          !baseTitle || document.getElementById("hideListTitles").checked;
-        const tables = document.getElementById("tablesArea");
-        document.getElementById("pageTitle").hidden =
-          document.getElementById("hidePageTitle").checked;
-        tables.classList.toggle(
+        const numberFormat = document.getElementById("showListNumber").checked
+          ? document.getElementById("listNumberFormat").value.trim()
+          : "";
+        tablesArea.classList.toggle(
           "hide-table-headers",
           document.getElementById("hideTableHeaders").checked,
         );
         scheduleTableLayout();
-        tables.querySelectorAll(".table-title").forEach((title, index) => {
+        tablesArea.querySelectorAll(".table-title").forEach((title, index) => {
           const number = numberFormat.replaceAll("{n}", index + 1);
-          title.hidden = hideLists;
-          if (hideLists) title.textContent = "";
-          else if (!number || position === "hidden")
-            title.textContent = baseTitle;
-          else if (position === "before")
-            title.textContent = `${number} ${baseTitle}`;
-          else if (position === "after")
-            title.textContent = `${baseTitle} ${number}`;
-          else title.textContent = baseTitle;
+          const parts = position === "before" ? [number, baseTitle] : [baseTitle, number];
+          title.textContent = parts.filter(Boolean).join(" ");
+          title.hidden = !title.textContent;
         });
       }
 
       function saveHistoryState() {
+        lastUndoScope = "inventory";
         const clone = JSON.parse(JSON.stringify(loadedItemsRaw));
         undoHistoryStack.push(clone);
         if (undoHistoryStack.length > 30) undoHistoryStack.shift();
@@ -1644,53 +1954,51 @@
         buildSegmentedTables();
       }
 
-      document
-        .getElementById("invFile")
-        .addEventListener("change", function (e) {
-          const file = e.target.files[0];
-          if (!file) return;
+      const inventoryFile = document.getElementById("invFile");
+      document.querySelectorAll("[data-import-inventory]").forEach((button) => {
+        button.addEventListener("click", () => inventoryFile.click());
+      });
 
-          if (file.name) fileName = file.name.replace(".json", "");
+      let inventoryImportId = 0;
+      inventoryFile.addEventListener("change", async () => {
+        const [file] = inventoryFile.files;
+        inventoryFile.value = "";
+        if (!file) return;
+        const importId = ++inventoryImportId;
 
-          const reader = new FileReader();
-          reader.onload = function (evt) {
-            try {
-              const data = JSON.parse(evt.target.result);
+        try {
+          const [contents] = await Promise.all([file.text(), inventoryCatalogReady]);
+          if (importId !== inventoryImportId) return;
+          const data = JSON.parse(contents);
+          if (!Array.isArray(data?.items)) {
+            alert("Formato de inventário inválido.");
+            return;
+          }
 
-              if (data.items && Array.isArray(data.items)) {
-                document.getElementById("invBox").classList.add("loaded");
-                document.getElementById("invTitle").innerText =
-                  "✓ Inventário Lido";
+          loadedItemsRaw = data.items
+            .filter((item) => item && item.id)
+            .map((item) => {
+              const dbItem = itemDatabase[item.id] || {
+                pt: "Item não catalogado",
+                en: "Unknown Item",
+              };
+              return {
+                id: item.id,
+                count: item.count,
+                isFavorited: item.isFavorited || false,
+                name_ptbr: dbItem.pt,
+                name_eng: dbItem.en,
+              };
+            });
 
-                loadedItemsRaw = data.items
-                  .filter((item) => item && item.id)
-                  .map((item) => {
-                    const dbItem = itemDatabase[item.id] || {
-                      pt: "Item não catalogado",
-                      en: "Unknown Item",
-                    };
-                    return {
-                      id: item.id,
-                      count: item.count,
-                      isFavorited: item.isFavorited || false,
-                      name_ptbr: dbItem.pt,
-                      name_eng: dbItem.en,
-                    };
-                  });
-
-                undoHistoryStack = [];
-                updateUndoButtonUI();
-                buildSegmentedTables();
-              } else {
-                alert("Formato de inventário inválido.");
-              }
-            } catch (err) {
-              alert("Erro ao ler o arquivo de inventário.");
-            }
-          };
-          reader.readAsText(file);
-          this.value = "";
-        });
+          fileName = file.name.replace(/\.json$/i, "") || "inventory";
+          undoHistoryStack = [];
+          updateUndoButtonUI();
+          buildSegmentedTables();
+        } catch {
+          if (importId === inventoryImportId) alert("Erro ao ler o arquivo de inventário.");
+        }
+      });
 
       function buildSegmentedTables() {
         const container = document.getElementById("tablesArea");
@@ -1718,14 +2026,13 @@
 
         const totalItemsCount = loadedItemsRaw.length;
         const filteredItemsCount = filteredItems.length;
+        emptyInventory.hidden = totalItemsCount > 0;
+        exportJsonButton.disabled = totalItemsCount === 0;
+        printButton.disabled = filteredItemsCount === 0 || printButton.hasAttribute("aria-busy");
         document.getElementById("itemCounterDisplay").innerText =
           `Exibindo ${filteredItemsCount} de ${totalItemsCount} itens`;
 
-        if (loadedItemsRaw.length === 0) {
-          container.innerHTML =
-            '<div class="empty-state">Inventário Vazio. Adicione itens acima ou carregue um arquivo .json.</div>';
-          return;
-        }
+        if (totalItemsCount === 0) return;
 
         if (filteredItems.length === 0) {
           container.innerHTML =
@@ -1867,11 +2174,13 @@
       }
 
       window.addEventListener("keydown", function (e) {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
-          if (document.activeElement.tagName !== "INPUT") {
-            e.preventDefault();
-            undoAction();
-          }
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "z") return;
+        if (settingsForm.contains(e.target) || (e.target === document.body && lastUndoScope === "settings")) {
+          e.preventDefault();
+          undoSettingsChange();
+        } else if (!e.target.closest?.("input, textarea, [contenteditable=true]")) {
+          e.preventDefault();
+          undoAction();
         }
       });
 
@@ -1967,6 +2276,21 @@
         event.preventDefault(),
       );
 
+      settingsForm.addEventListener("input", (event) => rememberSettingsChange(event.target));
+      settingsForm.addEventListener("change", (event) => {
+        if (event.target !== document.getElementById("settingsFile")) rememberSettingsChange(event.target);
+        settingsEditControl = null;
+      });
+      settingsForm.addEventListener("focusout", () => { settingsEditControl = null; });
+      undoSettingsButton.addEventListener("click", undoSettingsChange);
+
+      const settingsToggle = document.getElementById("settingsToggle");
+      settingsToggle.addEventListener("click", () => {
+        const collapsed = settingsForm.classList.toggle("settings-collapsed");
+        settingsToggle.setAttribute("aria-expanded", String(!collapsed));
+        settingsToggle.textContent = collapsed ? "Mostrar configurações" : "Ocultar configurações";
+      });
+
       document.getElementById("saveSettings").addEventListener("click", () => {
         const data = {
           format: settingsFormat,
@@ -2007,6 +2331,7 @@
           return;
         }
         applySettings(data.settings);
+        rememberSettingsChange(null);
         buildSegmentedTables();
         saveSettingsToStorage();
         settingsStatus.textContent = "Configurações carregadas.";
@@ -2014,6 +2339,7 @@
 
       document.getElementById("resetSettings").addEventListener("click", () => {
         applySettings();
+        rememberSettingsChange(null);
         buildSegmentedTables();
         saveSettingsToStorage();
         settingsStatus.textContent = "Configurações restauradas para o padrão.";
@@ -2037,7 +2363,181 @@
         saveSettingsToStorage();
       });
 
-      document.getElementById("themeOptions").addEventListener("input", () => {
+      const themeOptions = document.getElementById("themeOptions");
+      const colorEditor = document.getElementById("colorEditor");
+      const colorPlane = document.getElementById("colorPlane");
+      const colorMarker = colorPlane.querySelector(".color-marker");
+      const hueInput = document.getElementById("colorHue");
+      const alphaInput = document.getElementById("colorAlpha");
+      let activeColor;
+      let pickerColor;
+
+      function normalizeColor(value) {
+        let hex = value.trim().toLowerCase().replace(/^#/, "");
+        if (!/^(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/.test(hex)) return;
+        if (hex.length < 5) hex = [...hex].map((digit) => digit + digit).join("");
+        if (hex.length === 8 && hex.endsWith("ff")) hex = hex.slice(0, 6);
+        return `#${hex}`;
+      }
+
+      function colorToHsv(hex) {
+        const [red, green, blue, alpha = 1] = hex.slice(1).match(/../g).map((byte) => parseInt(byte, 16) / 255);
+        const value = Math.max(red, green, blue);
+        const chroma = value - Math.min(red, green, blue);
+        let hue = 0;
+        if (chroma) {
+          if (value === red) hue = (green - blue) / chroma;
+          else if (value === green) hue = 2 + (blue - red) / chroma;
+          else hue = 4 + (red - green) / chroma;
+        }
+        return { hue: (hue * 60 + 360) % 360, saturation: value ? chroma / value : 0, value, alpha };
+      }
+
+      function hsvToColor({ hue, saturation, value, alpha }) {
+        const byte = (fraction) => Math.round(fraction * 255).toString(16).padStart(2, "0");
+        const channel = (offset) => {
+          const step = (offset + hue / 60) % 6;
+          return byte(value * (1 - saturation * Math.max(0, Math.min(step, 4 - step, 1))));
+        };
+        return normalizeColor(`#${channel(5)}${channel(3)}${channel(1)}${byte(alpha)}`);
+      }
+
+      function updateColorEditor() {
+        const { hue, saturation, value, alpha } = pickerColor;
+        hueInput.value = Math.min(359, Math.round(hue));
+        alphaInput.value = Math.round(alpha * 100);
+        document.getElementById("colorHueValue").value = `${hueInput.value}°`;
+        document.getElementById("colorAlphaValue").value = `${alphaInput.value}%`;
+        colorPlane.style.setProperty("--picker-hue", hue);
+        colorMarker.style.left = `${saturation * 100}%`;
+        colorMarker.style.top = `${(1 - value) * 100}%`;
+        alphaInput.style.setProperty("--alpha-color", activeColor.picker.value.slice(0, 7));
+      }
+
+      const colorFields = Object.keys(themeVariables).map((id) => {
+        const picker = document.getElementById(id);
+        const row = picker.parentElement;
+        const label = row.querySelector("label");
+        const controls = document.createElement("div");
+        controls.className = "color-control";
+        picker.before(controls);
+        const hex = document.createElement("input");
+        hex.type = "text";
+        hex.id = `${id}Hex`;
+        hex.className = "hex-color";
+        hex.maxLength = 9;
+        hex.autocomplete = "off";
+        hex.spellcheck = false;
+        hex.setAttribute("aria-label", `${label.textContent} (HEX)`);
+        label.htmlFor = hex.id;
+        const swatch = document.createElement("button");
+        swatch.type = "button";
+        swatch.className = "color-swatch";
+        swatch.setAttribute("aria-label", `Editar cor: ${label.textContent}`);
+        swatch.setAttribute("aria-controls", colorEditor.id);
+        swatch.setAttribute("aria-expanded", "false");
+        const field = { picker, hex, swatch };
+        controls.append(swatch, hex, picker);
+        swatch.addEventListener("click", () => {
+          if (activeColor === field && !colorEditor.hidden) {
+            closeColorEditor();
+            return;
+          }
+          closeColorEditor();
+          activeColor = field;
+          row.after(colorEditor);
+          colorEditor.hidden = false;
+          swatch.setAttribute("aria-expanded", "true");
+          pickerColor = colorToHsv(picker.value);
+          updateColorEditor();
+          colorPlane.focus({ preventScroll: true });
+          const overflow = colorEditor.getBoundingClientRect().bottom - settingsForm.getBoundingClientRect().bottom;
+          if (overflow > 0) settingsForm.scrollTop += overflow + 8;
+        });
+        hex.addEventListener("input", () => {
+          const entered = normalizeColor(hex.value);
+          if (!entered) return;
+          picker.value = entered;
+          swatch.style.setProperty("--swatch-color", entered);
+          if (activeColor === field && !colorEditor.hidden) {
+            pickerColor = colorToHsv(entered);
+            updateColorEditor();
+          }
+        });
+        hex.addEventListener("blur", () => { hex.value = picker.value; });
+        return field;
+      });
+
+      function closeColorEditor() {
+        if (activeColor) activeColor.swatch.setAttribute("aria-expanded", "false");
+        colorEditor.hidden = true;
+      }
+
+      function syncColorFields() {
+        for (const { picker, hex, swatch } of colorFields) {
+          hex.value = picker.value;
+          swatch.style.setProperty("--swatch-color", picker.value);
+        }
+        if (activeColor && !colorEditor.hidden) {
+          pickerColor = colorToHsv(activeColor.picker.value);
+          updateColorEditor();
+        }
+      }
+
+      function emitPickedColor() {
+        const { picker, hex, swatch } = activeColor;
+        picker.value = hsvToColor(pickerColor);
+        hex.value = picker.value;
+        swatch.style.setProperty("--swatch-color", picker.value);
+        updateColorEditor();
+        picker.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+
+      function clampColorChannel(value) { return Math.max(0, Math.min(1, value)); }
+
+      function pickColorAt(event) {
+        const { left, top, width, height } = colorPlane.getBoundingClientRect();
+        pickerColor.saturation = clampColorChannel((event.clientX - left) / width);
+        pickerColor.value = clampColorChannel(1 - (event.clientY - top) / height);
+        emitPickedColor();
+      }
+
+      colorPlane.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        colorPlane.focus();
+        colorPlane.setPointerCapture(event.pointerId);
+        pickColorAt(event);
+      });
+      colorPlane.addEventListener("pointermove", (event) => {
+        if (colorPlane.hasPointerCapture(event.pointerId)) pickColorAt(event);
+      });
+      colorPlane.addEventListener("lostpointercapture", () => { settingsEditControl = null; });
+      colorPlane.addEventListener("keydown", (event) => {
+        const steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowDown: [0, -1], ArrowUp: [0, 1] };
+        if (!Object.hasOwn(steps, event.key)) return;
+        event.preventDefault();
+        const [s, v] = steps[event.key];
+        const step = event.shiftKey ? 0.1 : 0.025;
+        pickerColor.saturation = clampColorChannel(pickerColor.saturation + s * step);
+        pickerColor.value = clampColorChannel(pickerColor.value + v * step);
+        emitPickedColor();
+        settingsEditControl = null;
+      });
+      colorEditor.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        closeColorEditor();
+        activeColor.swatch.focus();
+      });
+      hueInput.addEventListener("input", () => {
+        pickerColor.hue = Number(hueInput.value);
+        emitPickedColor();
+      });
+      alphaInput.addEventListener("input", () => {
+        pickerColor.alpha = Number(alphaInput.value) / 100;
+        emitPickedColor();
+      });
+
+      themeOptions.addEventListener("input", () => {
         applyTheme();
         saveSettingsToStorage();
       });
@@ -2070,6 +2570,10 @@
 
       document.getElementById("fontSizeInput").addEventListener("input", () => {
         applyFontConfiguration();
+        saveSettingsToStorage();
+      });
+      document.getElementById("tableRadiusInput").addEventListener("input", () => {
+        applyRadiusConfiguration();
         saveSettingsToStorage();
       });
       document.getElementById("iconSizeInput").addEventListener("input", () => {
@@ -2109,8 +2613,10 @@
           return;
         }
 
-        const btn = document.getElementById("printBtnButton");
+        const btn = printButton;
         const oldText = btn.innerText;
+        const exportName = fileName;
+        btn.setAttribute("aria-busy", "true");
         btn.disabled = true;
 
         try {
@@ -2136,7 +2642,7 @@
             });
 
             const link = document.createElement("a");
-            link.download = `${fileName}_${index + 1}.png`;
+            link.download = `${exportName}_${index + 1}.png`;
             link.href = dataUrl;
             link.click();
 
@@ -2148,7 +2654,8 @@
           alert("Erro ao exportar o PNG.");
         } finally {
           btn.innerText = oldText;
-          btn.disabled = false;
+          btn.removeAttribute("aria-busy");
+          btn.disabled = !tablesArea.querySelector(".table-frame");
         }
       }
 
@@ -2161,7 +2668,8 @@
       document.fonts.ready.then(scheduleTableLayout);
 
       loadSettingsFromStorage();
-      loadExternalDatabase();
+      lastSettingsState = settingsHistorySnapshot();
+      const inventoryCatalogReady = loadExternalDatabase();
     </script>
   </body>
 </html>
