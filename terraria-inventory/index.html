@@ -24,17 +24,41 @@
         --table-font-size: 20px;
         --icon-size: 1;
         --shadow-opacity: 100%;
-        --text-shadow: color-mix(in srgb, var(--text-shadow-color, #000) var(--shadow-opacity), transparent);
-        --panel-shadow-inner: color-mix(in srgb, var(--panel-shadow-color, #000) calc(var(--shadow-opacity) * 0.8), transparent);
-        --panel-shadow-outer: color-mix(in srgb, var(--panel-shadow-color, #000) calc(var(--shadow-opacity) * 0.7), transparent);
       }
 
-      html { background: #0c111c; }
+      :root,
+      .tables-panel {
+        --text-shadow: color-mix(
+          in srgb,
+          var(--text-shadow-color, #000) var(--shadow-opacity),
+          transparent
+        );
+        --panel-shadow-inner: color-mix(
+          in srgb,
+          var(--panel-shadow-color, #000) calc(var(--shadow-opacity) * 0.8),
+          transparent
+        );
+        --panel-shadow-outer: color-mix(
+          in srgb,
+          var(--panel-shadow-color, #000) calc(var(--shadow-opacity) * 0.7),
+          transparent
+        );
+      }
+
+      html {
+        background: #0c111c;
+      }
 
       body {
         font-family: "Andy", "Segoe UI", Tahoma, sans-serif;
         font-weight: bold;
-        background: var(--page-bg, radial-gradient(ellipse at 50% 0%, #26354f 0%, #141e30 52%, #0c111c 100%)) fixed;
+        background: radial-gradient(
+            ellipse at 50% 0%,
+            #26354f 0%,
+            #141e30 52%,
+            #0c111c 100%
+          )
+          fixed;
         color: var(--text-color);
         margin: 0;
         padding: 20px;
@@ -76,7 +100,7 @@
       }
 
       .page-header h1 {
-        font-size: clamp(28px, 4vw, 38px);
+        font-size: clamp(32px, 4vw, 42px);
         margin: 0;
       }
 
@@ -95,11 +119,15 @@
         background-color: var(--slot-bg);
         cursor: pointer;
         font: inherit;
-        transition: border-color 0.2s ease, background-color 0.2s ease;
+        transition:
+          border-color 0.2s ease,
+          background-color 0.2s ease;
         text-shadow: 2px 2px 0px var(--text-shadow);
       }
 
-      .file-box[hidden] { display: none; }
+      .file-box[hidden] {
+        display: none;
+      }
 
       .file-box:hover {
         border-color: var(--accent-color);
@@ -158,7 +186,7 @@
 
       .settings-actions {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
         padding: 0 0 12px;
       }
@@ -175,6 +203,13 @@
         cursor: default;
       }
 
+      .reset-tab-btn {
+        display: block;
+        margin: 12px 0 0 auto;
+        padding: 5px 8px;
+        font-size: 16px !important;
+      }
+
       .editor-workspace {
         display: grid;
         grid-template-columns: clamp(328px, 30%, 420px) minmax(0, 1fr);
@@ -184,43 +219,156 @@
         max-width: 1580px;
       }
 
-      #settingsForm {
+      .settings-sidebar {
         position: sticky;
         top: 16px;
         z-index: 10;
-        max-height: calc(100dvh - 32px);
+        min-width: 0;
+      }
+
+      #settingsForm {
+        max-height: calc(100dvh - 82px);
         overflow: auto;
         padding: 16px;
         margin: 0;
         scrollbar-width: thin;
       }
 
+      .app-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        margin-top: 10px;
+        padding: 8px 12px;
+        border: 1px solid #344264;
+        border-radius: 8px;
+        background: #161d30;
+        color: #aeb9d2;
+        font-size: 17px;
+      }
+
+      .app-footer strong {
+        color: #f1f3fa;
+      }
+
+      .app-version {
+        padding: 3px 7px;
+        border: 1px solid #465677;
+        border-radius: 5px;
+        color: #d7e0f5;
+        font: 12px/1.3 monospace;
+      }
+
       .settings-toggle {
         display: none;
       }
 
-      .preview-pane { min-width: 0; }
+      .preview-pane {
+        min-width: 0;
+      }
 
-      .preview-pane .table-tools { margin-inline: auto; }
+      .preview-pane .table-tools {
+        margin-inline: auto;
+      }
 
-      #settingsStatus { grid-column: 1 / -1; }
-      #settingsStatus:empty { display: none; }
+      #settingsStatus {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 20;
+        max-width: calc(100% - 32px);
+        box-sizing: border-box;
+        padding: 12px 16px;
+        border: 1px solid #52648e;
+        border-radius: 8px;
+        background: #202b47;
+        color: #fff;
+        box-shadow: 0 5px 20px #0007;
+        font-size: 19px;
+        pointer-events: none;
+      }
+      #settingsStatus:empty {
+        opacity: 0;
+      }
+
+      .app-dialog {
+        width: min(440px, calc(100% - 32px));
+        box-sizing: border-box;
+        padding: 22px;
+        border: 2px solid #495c89;
+        border-radius: 12px;
+        background: #1c2339;
+        color: #f4f6ff;
+        box-shadow: 0 14px 52px #000a;
+      }
+
+      .app-dialog::backdrop {
+        background: #080d19b8;
+      }
+      .app-dialog h2 {
+        margin: 0 0 9px;
+        color: #efc65d;
+        font-size: 27px;
+      }
+      .app-dialog p {
+        margin: 0 0 20px;
+        font-size: 20px;
+        line-height: 1.35;
+      }
+
+      .app-dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+
+      .app-dialog-actions .settings-btn {
+        font-size: 18px;
+      }
+      #dialogAccept {
+        background-color: #40588b;
+      }
+      #dialogAccept:hover {
+        background-color: #516da5;
+      }
+      #dialogAccept[data-danger] {
+        background-color: #8b4457;
+        border-color: #542d40;
+      }
+      #dialogAccept[data-danger]:hover {
+        background-color: #a55268;
+      }
 
       @media (max-width: 850px) {
-        .editor-workspace { grid-template-columns: minmax(0, 1fr); }
-        #settingsForm { top: 8px; max-height: 46dvh; padding: 10px 14px; }
-        .settings-toggle { display: inline-block; margin-bottom: 12px; }
-        #settingsForm.settings-collapsed > :not(.settings-toggle) { display: none; }
-        #settingsForm.settings-collapsed .settings-toggle { margin-bottom: 0; }
+        .editor-workspace {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .settings-sidebar {
+          top: 8px;
+        }
+        #settingsForm {
+          max-height: 46dvh;
+          padding: 10px 14px;
+        }
+        .settings-toggle {
+          display: inline-block;
+          margin-bottom: 12px;
+        }
+        #settingsForm.settings-collapsed > :not(.settings-toggle) {
+          display: none;
+        }
+        #settingsForm.settings-collapsed .settings-toggle {
+          margin-bottom: 0;
+        }
       }
 
       @media (max-width: 390px) {
-        .settings-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      }
-
-      #settingsStatus:not(:empty) {
-        color: var(--accent-color);
-        font-size: 18px;
+        .settings-actions {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
       }
 
       .table-tools {
@@ -303,7 +451,9 @@
         grid-template-columns: minmax(115px, 1fr) minmax(0, 1fr);
       }
 
-      #themeOptions > .block-config { width: 100%; }
+      #themeOptions > .block-config {
+        width: 100%;
+      }
 
       .title-setting {
         display: grid;
@@ -375,8 +525,10 @@
         font: inherit;
       }
 
-      .color-swatch, .color-alpha {
-        --checker: conic-gradient(#aaa 25%, #eee 0 50%, #aaa 0 75%, #eee 0) 0 0 / 12px 12px;
+      .color-swatch,
+      .color-alpha {
+        --checker: conic-gradient(#aaa 25%, #eee 0 50%, #aaa 0 75%, #eee 0) 0
+          0 / 12px 12px;
       }
 
       .color-swatch {
@@ -384,11 +536,15 @@
         height: 36px;
         border: 2px solid var(--border-color);
         border-radius: 5px;
-        background: linear-gradient(var(--swatch-color), var(--swatch-color)), var(--checker);
+        background:
+          linear-gradient(var(--swatch-color), var(--swatch-color)),
+          var(--checker);
         cursor: pointer;
       }
 
-      .color-swatch[aria-expanded="true"] { border-color: var(--accent-color); }
+      .color-swatch[aria-expanded="true"] {
+        border-color: var(--accent-color);
+      }
 
       .color-editor {
         display: grid;
@@ -401,7 +557,9 @@
         background: var(--slot-bg);
       }
 
-      .color-editor[hidden] { display: none; }
+      .color-editor[hidden] {
+        display: none;
+      }
 
       .color-plane {
         position: relative;
@@ -410,7 +568,10 @@
         border-radius: 5px;
         touch-action: none;
         cursor: crosshair;
-        background: linear-gradient(0deg, #000, transparent), linear-gradient(90deg, #fff, transparent), hsl(var(--picker-hue, 0) 100% 50%);
+        background:
+          linear-gradient(0deg, #000, transparent),
+          linear-gradient(90deg, #fff, transparent),
+          hsl(var(--picker-hue, 0) 100% 50%);
       }
 
       .color-marker {
@@ -457,8 +618,23 @@
         background: #202537;
       }
 
-      .color-hue { background: linear-gradient(90deg, red, yellow, lime, cyan, blue, magenta, red); }
-      .color-alpha { background: linear-gradient(90deg, transparent, var(--alpha-color, #000)), var(--checker); }
+      .color-hue {
+        background: linear-gradient(
+          90deg,
+          red,
+          yellow,
+          lime,
+          cyan,
+          blue,
+          magenta,
+          red
+        );
+      }
+      .color-alpha {
+        background:
+          linear-gradient(90deg, transparent, var(--alpha-color, #000)),
+          var(--checker);
+      }
 
       .settings-btn {
         background-color: #3b4b7c;
@@ -610,9 +786,15 @@
         text-shadow: 1px 1px 0px var(--text-shadow);
       }
 
-      .column-toggles .options-box { width: min(100%, 248px); }
-      .column-toggles input[type="checkbox"] { flex: 0 0 18px; }
-      .column-toggles .col-name-input { flex: 1; }
+      .column-toggles .options-box {
+        width: min(100%, 248px);
+      }
+      .column-toggles input[type="checkbox"] {
+        flex: 0 0 18px;
+      }
+      .column-toggles .col-name-input {
+        flex: 1;
+      }
 
       .options-box {
         display: flex;
@@ -690,11 +872,18 @@
         max-width: 100%;
       }
 
-      .json-actions button { padding-inline: 10px; }
+      .json-actions button {
+        padding-inline: 10px;
+      }
 
       @media (max-width: 430px) {
-        .table-tools { padding-inline: 14px; }
-        .json-actions button { padding-inline: 8px; font-size: 18px; }
+        .table-tools {
+          padding-inline: 14px;
+        }
+        .json-actions button {
+          padding-inline: 8px;
+          font-size: 18px;
+        }
       }
 
       .print-btn {
@@ -751,7 +940,9 @@
         box-shadow: 0 4px 0px #172b47;
       }
 
-      .import-json-btn:hover:not(:disabled) { background-color: #365b8b; }
+      .import-json-btn:hover:not(:disabled) {
+        background-color: #365b8b;
+      }
 
       .export-json-btn:disabled,
       .print-btn:disabled {
@@ -792,12 +983,30 @@
         transform: none;
       }
 
+      .clear-table-btn {
+        background-color: #713f4d;
+        border-color: #482734;
+      }
+
+      .clear-table-btn:hover:not(:disabled) {
+        background-color: #8b4e5e;
+      }
+
       .tables-panel {
         --frame-inset: 35px;
-        --id-column-width: max(78px, calc(var(--table-font-size) * 3 + 24px));
-        --icon-column-width: max(76px, calc(48px * var(--icon-size) + 28px));
-        --quantity-column-width: var(--measured-quantity-width, 96px);
-        --action-column-width: 136px;
+        --id-column-width: max(
+          78px,
+          calc(var(--table-font-size) * 3 + 24px),
+          var(--measured-id-width, 0px)
+        );
+        --icon-column-width: max(
+          76px,
+          calc(48px * var(--icon-size) + 28px),
+          var(--measured-img-width, 0px)
+        );
+        --name-column-min-width: max(104px, var(--measured-name-width, 0px));
+        --quantity-column-width: max(96px, var(--measured-qtd-width, 0px));
+        --action-column-width: max(136px, var(--measured-action-width, 0px));
         display: block;
         background: transparent;
         border: none;
@@ -811,16 +1020,22 @@
       }
 
       .table-frame {
+        width: var(--requested-table-width, 1000px);
         min-width: calc(
-          104px + 2 * var(--frame-inset) + var(--id-column-width) +
-            var(--icon-column-width) + var(--quantity-column-width) +
-            var(--action-column-width)
+          2 * var(--frame-inset) +
+            max(
+              var(--measured-title-width, 0px),
+              var(--id-column-width) + var(--icon-column-width) +
+                var(--name-column-min-width) + var(--quantity-column-width) +
+                var(--action-column-width)
+            )
         );
         margin-bottom: 32px;
       }
 
       .table-wrapper {
         background-color: var(--container-bg);
+        color: var(--text-color);
         padding: 28px 28px;
         border-radius: var(--table-radius);
         border: 4px solid var(--panel-border, #2d3b68);
@@ -835,6 +1050,7 @@
         margin-bottom: 12px;
         text-shadow: 2px 2px 0px var(--text-shadow);
         letter-spacing: 1px;
+        white-space: nowrap;
       }
 
       .table-rounded-holder {
@@ -873,7 +1089,7 @@
         text-shadow: 2px 2px 0px var(--text-shadow);
         vertical-align: middle;
         padding-right: 24px;
-        overflow-wrap: anywhere;
+        white-space: nowrap;
       }
 
       th {
@@ -1014,7 +1230,7 @@
 
       .secondary-text {
         font-size: calc(var(--table-font-size) - 4px);
-        color: var(--custom-text-color, #a0a6b8);
+        color: var(--secondary-text-color, #a0a6b8);
         font-weight: normal;
         font-style: italic;
         opacity: 0.9;
@@ -1023,11 +1239,6 @@
       th.col-img,
       td.col-img {
         padding-inline: 14px;
-      }
-
-      th.col-qtd,
-      td.col-qtd {
-        white-space: nowrap;
       }
 
       .col-action-container {
@@ -1087,286 +1298,476 @@
         font-size: 24px;
         color: #8fa3db;
         padding: 40px;
-        text-shadow: 1px 1px 0px var(--text-shadow);
+        text-shadow: 1px 1px 0px #000;
       }
     </style>
   </head>
 
   <body>
-    <header class="block-panel page-header">
-      <h1 id="pageTitle">Analisador de Inventário</h1>
+    <header class="page-header">
+      <h1 id="pageTitle">Lista de Itens - Terraria</h1>
     </header>
 
     <main class="editor-workspace">
-      <form class="block-panel" id="settingsForm" aria-label="Configurações da lista">
-        <button class="settings-btn settings-toggle" id="settingsToggle" type="button" aria-expanded="true">
-          Ocultar configurações
-        </button>
-        <div class="controls-row settings-actions">
-          <button class="settings-btn" type="button" id="saveSettings" title="Salvar configurações">Salvar</button>
-          <button class="settings-btn" type="button" id="openSettings" title="Carregar configurações">Carregar</button>
-          <input type="file" id="settingsFile" accept=".json,application/json" />
-          <button class="settings-btn" type="button" id="resetSettings" title="Restaurar padrão">Restaurar</button>
-          <button class="settings-btn" type="button" id="undoSettings" title="Desfazer ajuste (Ctrl+Z)" disabled>Desfazer</button>
-          <span id="settingsStatus" role="status"></span>
-        </div>
-        <div
-          class="settings-tabs"
-          role="tablist"
+      <div class="settings-sidebar">
+        <form
+          class="block-panel"
+          id="settingsForm"
           aria-label="Configurações da lista"
         >
           <button
-            class="settings-tab"
+            class="settings-btn settings-toggle"
+            id="settingsToggle"
             type="button"
-            role="tab"
-            id="layoutTab"
-            aria-controls="layoutPanel"
-            aria-selected="true"
+            aria-expanded="true"
           >
-            Layout
+            Ocultar configurações
           </button>
-          <button
-            class="settings-tab"
-            type="button"
-            role="tab"
-            id="titlesTab"
-            aria-controls="titlesPanel"
-            aria-selected="false"
-            tabindex="-1"
-          >
-            Títulos
-          </button>
-          <button
-            class="settings-tab"
-            type="button"
-            role="tab"
-            id="columnsTab"
-            aria-controls="columnsPanel"
-            aria-selected="false"
-            tabindex="-1"
-          >
-            Colunas
-          </button>
-          <button
-            class="settings-tab"
-            type="button"
-            role="tab"
-            id="colorsTab"
-            aria-controls="colorsPanel"
-            aria-selected="false"
-            tabindex="-1"
-          >
-            Cores
-          </button>
-        </div>
-
-        <div id="layoutPanel" role="tabpanel" aria-labelledby="layoutTab">
-          <div class="settings-fields">
-            <label class="block-config">
-              Fonte (px)
-              <input
-                type="number"
-                id="fontSizeInput"
-                value="16"
-                min="12"
-                max="128"
-                style="width: 60px"
-              />
-            </label>
-            <label class="block-config">
-              Escala do ícone
-              <input
-                type="number"
-                id="iconSizeInput"
-                value="1.1"
-                min="0.1"
-                max="10.0"
-                step="0.1"
-                style="width: 60px"
-              />
-            </label>
-            <label class="block-config">
-              Itens por lista
-              <input type="number" id="itemsPerBlock" value="10" min="1" />
-            </label>
-            <label class="block-config">
-              Largura (px)
-              <input
-                type="number"
-                id="tableWidthInput"
-                value="1000"
-                min="400"
-                step="50"
-              />
-            </label>
-            <label class="block-config">
-              Arredondamento (px)
-              <input type="number" id="tableRadiusInput" value="10" min="0" max="80" />
-            </label>
-          </div>
-        </div>
-
-        <div id="titlesPanel" role="tabpanel" aria-labelledby="titlesTab" hidden>
-          <div class="settings-fields" id="titleOptions">
-            <div class="title-setting">
-              <input type="checkbox" id="showListTitle" aria-label="Mostrar título da lista" checked />
-              <input type="text" id="customListTitleInput" class="col-name-input list-title-input" value="Lista de Itens" aria-labelledby="listTitleHelp" />
-              <small class="field-help" id="listTitleHelp">Título da lista</small>
-            </div>
-            <div class="title-setting">
-              <input type="checkbox" id="showListNumber" aria-label="Mostrar contador" checked />
-              <input type="text" id="listNumberFormat" class="col-name-input list-title-input" value="#{n}" aria-label="Formato do contador" aria-describedby="listNumberHelp" />
-              <small class="field-help" id="listNumberHelp">Contador. Use {n} para inserir o número.</small>
-            </div>
-            <label class="block-config">
-              Posição do contador
-              <select id="listNumberPosition">
-                <option value="after">Depois do título</option>
-                <option value="before">Antes do título</option>
-              </select>
-            </label>
-            <label class="options-box"
-              ><input type="checkbox" id="hideTableHeaders" /> Ocultar nomes das
-              colunas</label
+          <div class="controls-row settings-actions">
+            <button
+              class="settings-btn"
+              type="button"
+              id="saveSettings"
+              title="Salvar configurações"
             >
+              Salvar
+            </button>
+            <button
+              class="settings-btn"
+              type="button"
+              id="openSettings"
+              title="Carregar configurações"
+            >
+              Carregar
+            </button>
+            <input
+              type="file"
+              id="settingsFile"
+              accept=".json,application/json"
+            />
+            <button
+              class="settings-btn"
+              type="button"
+              id="undoSettings"
+              title="Desfazer ajuste (Ctrl+Z)"
+              disabled
+            >
+              Desfazer
+            </button>
           </div>
-        </div>
+          <div
+            class="settings-tabs"
+            role="tablist"
+            aria-label="Configurações da lista"
+          >
+            <button
+              class="settings-tab"
+              type="button"
+              role="tab"
+              id="layoutTab"
+              aria-controls="layoutPanel"
+              aria-selected="true"
+            >
+              Layout
+            </button>
+            <button
+              class="settings-tab"
+              type="button"
+              role="tab"
+              id="titlesTab"
+              aria-controls="titlesPanel"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Títulos
+            </button>
+            <button
+              class="settings-tab"
+              type="button"
+              role="tab"
+              id="columnsTab"
+              aria-controls="columnsPanel"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Colunas
+            </button>
+            <button
+              class="settings-tab"
+              type="button"
+              role="tab"
+              id="colorsTab"
+              aria-controls="colorsPanel"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Cores
+            </button>
+          </div>
 
-        <div
-          id="columnsPanel"
-          role="tabpanel"
-          aria-labelledby="columnsTab"
-          hidden
-        >
-          <div class="controls-row">
-            <div class="column-toggles">
-              <label class="options-box">
-                <input type="checkbox" id="invertLangCheck" />
-                Inverter idioma principal
+          <div id="layoutPanel" role="tabpanel" aria-labelledby="layoutTab">
+            <button
+              class="settings-btn reset-tab-btn"
+              type="button"
+              data-reset-tab
+            >
+              Restaurar esta aba
+            </button>
+            <div class="settings-fields">
+              <label class="block-config">
+                Fonte (px)
+                <input
+                  type="number"
+                  id="fontSizeInput"
+                  value="16"
+                  min="12"
+                  max="128"
+                  step="1"
+                  style="width: 60px"
+                />
               </label>
+              <label class="block-config">
+                Escala do ícone
+                <input
+                  type="number"
+                  id="iconSizeInput"
+                  value="1.1"
+                  min="0.1"
+                  max="10.0"
+                  step="0.1"
+                  style="width: 60px"
+                />
+              </label>
+              <label class="block-config">
+                Itens por lista
+                <input type="number" id="itemsPerBlock" value="10" min="1" />
+              </label>
+              <label class="block-config">
+                Largura (px)
+                <input
+                  type="number"
+                  id="tableWidthInput"
+                  value="1000"
+                  min="400"
+                  step="50"
+                />
+              </label>
+              <label class="block-config">
+                Arredondamento (px)
+                <input
+                  type="number"
+                  id="tableRadiusInput"
+                  value="10"
+                  min="0"
+                  max="80"
+                />
+              </label>
+            </div>
+          </div>
 
-              <div class="options-box">
-                <input type="checkbox" id="colIdCheck" checked data-col="id" />
-                <input
-                  type="text"
-                  id="colIdName"
-                  class="col-name-input"
-                  value="ID"
-                />
-              </div>
-              <div class="options-box">
-                <input type="checkbox" id="colImgCheck" checked data-col="img" />
-                <input
-                  type="text"
-                  id="colImgName"
-                  class="col-name-input"
-                  value="Ícone"
-                />
-              </div>
-              <div class="options-box">
-                <input type="checkbox" id="colPtCheck" checked data-col="pt" />
-                <input
-                  type="text"
-                  id="colPtName"
-                  class="col-name-input"
-                  value="Nome em Português"
-                />
-              </div>
-              <div class="options-box">
-                <input type="checkbox" id="colEnCheck" checked data-col="en" />
-                <input
-                  type="text"
-                  id="colEnName"
-                  class="col-name-input"
-                  value="English Name"
-                />
-              </div>
-              <div class="options-box">
-                <input type="checkbox" id="colQtdCheck" checked data-col="qtd" />
-                <input
-                  type="text"
-                  id="colQtdName"
-                  class="col-name-input"
-                  value="Qtd"
-                />
-              </div>
-              <div class="options-box">
+          <div
+            id="titlesPanel"
+            role="tabpanel"
+            aria-labelledby="titlesTab"
+            hidden
+          >
+            <button
+              class="settings-btn reset-tab-btn"
+              type="button"
+              data-reset-tab
+            >
+              Restaurar esta aba
+            </button>
+            <div class="settings-fields" id="titleOptions">
+              <div class="title-setting">
                 <input
                   type="checkbox"
-                  id="colActionCheck"
+                  id="showListTitle"
+                  aria-label="Mostrar título da lista"
                   checked
-                  data-col="action"
                 />
                 <input
                   type="text"
-                  id="colActionName"
-                  class="col-name-input"
-                  value="Ação"
+                  id="customListTitleInput"
+                  class="col-name-input list-title-input"
+                  value="Lista de Itens"
+                  aria-labelledby="listTitleHelp"
+                />
+                <small class="field-help" id="listTitleHelp"
+                  >Título da lista</small
+                >
+              </div>
+              <div class="title-setting">
+                <input
+                  type="checkbox"
+                  id="showListNumber"
+                  aria-label="Mostrar contador"
+                  checked
+                />
+                <input
+                  type="text"
+                  id="listNumberFormat"
+                  class="col-name-input list-title-input"
+                  value="#{n}"
+                  aria-label="Formato do contador"
+                  aria-describedby="listNumberHelp"
+                />
+                <small class="field-help" id="listNumberHelp"
+                  >Contador. Use {n} para inserir o número.</small
+                >
+              </div>
+              <label class="block-config">
+                Posição do contador
+                <select id="listNumberPosition">
+                  <option value="after">Depois do título</option>
+                  <option value="before">Antes do título</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div
+            id="columnsPanel"
+            role="tabpanel"
+            aria-labelledby="columnsTab"
+            hidden
+          >
+            <button
+              class="settings-btn reset-tab-btn"
+              type="button"
+              data-reset-tab
+            >
+              Restaurar esta aba
+            </button>
+            <div class="controls-row">
+              <div class="column-toggles">
+                <label class="options-box">
+                  <input type="checkbox" id="hideTableHeaders" />
+                  Ocultar nomes das colunas
+                </label>
+                <label class="options-box">
+                  <input type="checkbox" id="invertLangCheck" />
+                  Inverter idioma principal
+                </label>
+
+                <div class="options-box">
+                  <input
+                    type="checkbox"
+                    id="colIdCheck"
+                    checked
+                    data-col="id"
+                  />
+                  <input
+                    type="text"
+                    id="colIdName"
+                    class="col-name-input"
+                    value="ID"
+                  />
+                </div>
+                <div class="options-box">
+                  <input
+                    type="checkbox"
+                    id="colImgCheck"
+                    checked
+                    data-col="img"
+                  />
+                  <input
+                    type="text"
+                    id="colImgName"
+                    class="col-name-input"
+                    value="Ícone"
+                  />
+                </div>
+                <div class="options-box">
+                  <input
+                    type="checkbox"
+                    id="colPtCheck"
+                    checked
+                    data-col="pt"
+                  />
+                  <input
+                    type="text"
+                    id="colPtName"
+                    class="col-name-input"
+                    value="Nome em Português"
+                  />
+                </div>
+                <div class="options-box">
+                  <input
+                    type="checkbox"
+                    id="colEnCheck"
+                    checked
+                    data-col="en"
+                  />
+                  <input
+                    type="text"
+                    id="colEnName"
+                    class="col-name-input"
+                    value="English Name"
+                  />
+                </div>
+                <div class="options-box">
+                  <input
+                    type="checkbox"
+                    id="colQtdCheck"
+                    checked
+                    data-col="qtd"
+                  />
+                  <input
+                    type="text"
+                    id="colQtdName"
+                    class="col-name-input"
+                    value="Qtd"
+                  />
+                </div>
+                <div class="options-box">
+                  <input
+                    type="checkbox"
+                    id="colActionCheck"
+                    checked
+                    data-col="action"
+                  />
+                  <input
+                    type="text"
+                    id="colActionName"
+                    class="col-name-input"
+                    value="Ação"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="colorsPanel"
+            role="tabpanel"
+            aria-labelledby="colorsTab"
+            hidden
+          >
+            <button
+              class="settings-btn reset-tab-btn"
+              type="button"
+              data-reset-tab
+            >
+              Restaurar esta aba
+            </button>
+            <div class="settings-fields" id="themeOptions">
+              <div class="block-config">
+                <label for="textColor">Texto</label>
+                <input type="text" hidden id="textColor" value="#ffffff" />
+              </div>
+              <div class="block-config">
+                <label for="secondaryTextColor">Tradução</label>
+                <input
+                  type="text"
+                  hidden
+                  id="secondaryTextColor"
+                  value="#a0a6b8"
                 />
               </div>
-            </div>
-          </div>
-        </div>
-
-        <div id="colorsPanel" role="tabpanel" aria-labelledby="colorsTab" hidden>
-          <div class="settings-fields" id="themeOptions">
-            <div class="block-config">
-              <label for="textColor">Texto</label>
-              <input type="text" hidden id="textColor" value="#ffffff" />
-            </div>
-            <div class="block-config">
-              <label for="titleColor">Títulos</label>
-              <input type="text" hidden id="titleColor" value="#daae3b" />
-            </div>
-            <div class="block-config">
-              <label for="pageColor">Fundo da página</label>
-              <input type="text" hidden id="pageColor" value="#0f1423" />
-            </div>
-            <div class="block-config">
-              <label for="panelColor">Fundo da lista</label>
-              <input type="text" hidden id="panelColor" value="#1c2038" />
-            </div>
-            <div class="block-config">
-              <label for="tableColor">Fundo da tabela</label>
-              <input type="text" hidden id="tableColor" value="#141929" />
-            </div>
-            <div class="block-config">
-              <label for="borderColor">Bordas</label>
-              <input type="text" hidden id="borderColor" value="#3b4b7c" />
-            </div>
-            <div class="block-config">
-              <label for="textShadowColor">Sombra do texto</label>
-              <input type="text" hidden id="textShadowColor" value="#000000" />
-            </div>
-            <div class="block-config">
-              <label for="panelShadowColor">Sombra dos painéis</label>
-              <input type="text" hidden id="panelShadowColor" value="#000000" />
-            </div>
-            <div class="block-config">
-              <label for="shadowOpacity">Intensidade da sombra</label>
-              <div class="shadow-intensity">
-                <input type="range" id="shadowOpacity" min="0" max="100" value="100" />
-                <output id="shadowOpacityValue" for="shadowOpacity">100%</output>
+              <div class="block-config">
+                <label for="titleColor">Títulos</label>
+                <input type="text" hidden id="titleColor" value="#daae3b" />
+              </div>
+              <div class="block-config">
+                <label for="pageColor">Fundo do PNG</label>
+                <input type="text" hidden id="pageColor" value="#0f1423" />
+              </div>
+              <div class="block-config">
+                <label for="panelColor">Fundo da lista</label>
+                <input type="text" hidden id="panelColor" value="#1c2038" />
+              </div>
+              <div class="block-config">
+                <label for="tableColor">Fundo da tabela</label>
+                <input type="text" hidden id="tableColor" value="#141929" />
+              </div>
+              <div class="block-config">
+                <label for="borderColor">Bordas</label>
+                <input type="text" hidden id="borderColor" value="#3b4b7c" />
+              </div>
+              <div class="block-config">
+                <label for="textShadowColor">Sombra do texto</label>
+                <input
+                  type="text"
+                  hidden
+                  id="textShadowColor"
+                  value="#000000"
+                />
+              </div>
+              <div class="block-config">
+                <label for="panelShadowColor">Sombra da lista</label>
+                <input
+                  type="text"
+                  hidden
+                  id="panelShadowColor"
+                  value="#000000"
+                />
+              </div>
+              <div class="block-config">
+                <label for="shadowOpacity">Intensidade da sombra</label>
+                <div class="shadow-intensity">
+                  <input
+                    type="range"
+                    id="shadowOpacity"
+                    min="0"
+                    max="100"
+                    value="100"
+                  />
+                  <output id="shadowOpacityValue" for="shadowOpacity"
+                    >100%</output
+                  >
+                </div>
+              </div>
+              <div class="color-editor" id="colorEditor" hidden>
+                <button
+                  class="color-plane"
+                  id="colorPlane"
+                  type="button"
+                  aria-label="Saturação e brilho. Use as setas para ajustar."
+                >
+                  <span class="color-marker" aria-hidden="true"></span>
+                </button>
+                <label class="color-slider">
+                  Matiz
+                  <input
+                    class="color-hue"
+                    id="colorHue"
+                    type="range"
+                    min="0"
+                    max="359"
+                    value="0"
+                  />
+                  <output id="colorHueValue" for="colorHue">0°</output>
+                </label>
+                <label class="color-slider">
+                  Opacidade
+                  <input
+                    class="color-alpha"
+                    id="colorAlpha"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="100"
+                  />
+                  <output id="colorAlphaValue" for="colorAlpha">100%</output>
+                </label>
               </div>
             </div>
-            <div class="color-editor" id="colorEditor" hidden>
-              <button class="color-plane" id="colorPlane" type="button" aria-label="Saturação e brilho. Use as setas para ajustar.">
-                <span class="color-marker" aria-hidden="true"></span>
-              </button>
-              <label class="color-slider">
-                Matiz <input class="color-hue" id="colorHue" type="range" min="0" max="359" value="0" />
-                <output id="colorHueValue" for="colorHue">0°</output>
-              </label>
-              <label class="color-slider">
-                Opacidade <input class="color-alpha" id="colorAlpha" type="range" min="0" max="100" value="100" />
-                <output id="colorAlphaValue" for="colorAlpha">100%</output>
-              </label>
-            </div>
           </div>
-        </div>
-
-      </form>
-
+        </form>
+        <footer class="app-footer">
+          <span
+            ><strong>SagittaDev.</strong> <span id="appYear">2026</span></span
+          >
+          <span
+            class="app-version"
+            id="appVersion"
+            data-base-version="0.1.9"
+            title="Versão e revisão automática da página"
+            >v0.1.9</span
+          >
+        </footer>
+      </div>
       <section class="preview-pane" aria-label="Prévia da lista de materiais">
         <div class="block-panel table-tools">
           <div class="controls-row">
@@ -1380,9 +1781,16 @@
                 placeholder="Pesquisar item por ID ou nome em PT/EN..."
                 autocomplete="off"
               />
-              <div id="autocompleteDropdown" class="autocomplete-dropdown"></div>
+              <div
+                id="autocompleteDropdown"
+                class="autocomplete-dropdown"
+              ></div>
             </div>
-            <button class="add-item-btn" type="button" onclick="addNewItemManual()">
+            <button
+              class="add-item-btn"
+              type="button"
+              onclick="addNewItemManual()"
+            >
               + Adicionar Item
             </button>
           </div>
@@ -1416,11 +1824,30 @@
                 >
                   Desfazer
                 </button>
+                <button
+                  class="undo-btn clear-table-btn"
+                  type="button"
+                  id="clearTableButton"
+                  disabled
+                >
+                  Limpar tabela
+                </button>
                 <div class="json-actions">
-                  <button class="export-json-btn import-json-btn" type="button" id="importJsonButton" data-import-inventory>
+                  <button
+                    class="export-json-btn import-json-btn"
+                    type="button"
+                    id="importJsonButton"
+                    data-import-inventory
+                  >
                     Importar JSON
                   </button>
-                  <button class="export-json-btn" type="button" id="exportJsonButton" onclick="exportToJson()" disabled>
+                  <button
+                    class="export-json-btn"
+                    type="button"
+                    id="exportJsonButton"
+                    onclick="exportToJson()"
+                    disabled
+                  >
                     Exportar JSON
                   </button>
                 </div>
@@ -1438,15 +1865,68 @@
         </div>
 
         <input type="file" id="invFile" accept=".json,application/json" />
-        <button class="file-box" type="button" id="emptyInventory" data-import-inventory>
+        <button
+          class="file-box"
+          type="button"
+          id="emptyInventory"
+          data-import-inventory
+        >
           <span class="box-title">Importar inventário (.json)</span>
-          <span class="box-desc">Ou adicione materiais pelos controles acima</span>
+          <span class="box-desc"
+            >Ou adicione materiais pelos controles acima</span
+          >
         </button>
         <div class="tables-panel" id="tablesArea"></div>
       </section>
     </main>
 
+    <div id="settingsStatus" role="status" aria-atomic="true"></div>
+    <dialog
+      class="app-dialog"
+      id="appDialog"
+      aria-labelledby="dialogTitle"
+      aria-describedby="dialogMessage"
+    >
+      <h2 id="dialogTitle"></h2>
+      <p id="dialogMessage"></p>
+      <form class="app-dialog-actions" method="dialog">
+        <button
+          class="settings-btn"
+          id="dialogCancel"
+          value="cancel"
+          type="submit"
+        >
+          Cancelar
+        </button>
+        <button
+          class="settings-btn"
+          id="dialogAccept"
+          value="accept"
+          type="submit"
+        >
+          OK
+        </button>
+      </form>
+    </dialog>
+
     <script>
+      {
+        // Identifica a revisão da página estática antes de aplicar as preferências.
+        const documentSource = document.documentElement.outerHTML;
+        let revision = 2166136261;
+        for (let offset = 0; offset < documentSource.length; offset++) {
+          revision = Math.imul(
+            revision ^ documentSource.charCodeAt(offset),
+            16777619,
+          );
+        }
+        const appVersion = document.getElementById("appVersion");
+        const fingerprint = (revision >>> 0).toString(16).padStart(8, "0");
+        appVersion.textContent = `v${appVersion.dataset.baseVersion}-${fingerprint}`;
+        document.getElementById("appYear").textContent =
+          new Date().getFullYear();
+      }
+
       let itemDatabase = {};
       let loadedItemsRaw = [];
       let undoHistoryStack = [];
@@ -1454,8 +1934,9 @@
 
       const themeVariables = {
         textColor: ["--text-color", "--custom-text-color"],
+        secondaryTextColor: ["--secondary-text-color"],
         titleColor: ["--accent-color"],
-        pageColor: ["--page-bg"],
+        pageColor: ["--png-bg"],
         panelColor: ["--container-bg"],
         tableColor: ["--slot-bg", "--header-bg", "--row-hover"],
         borderColor: ["--border-color", "--panel-border"],
@@ -1468,6 +1949,7 @@
       const emptyInventory = document.getElementById("emptyInventory");
       const exportJsonButton = document.getElementById("exportJsonButton");
       const printButton = document.getElementById("printBtnButton");
+      const clearTableButton = document.getElementById("clearTableButton");
       let pendingLayout = 0;
       const settingsHistory = [];
       let lastSettingsState;
@@ -1475,6 +1957,9 @@
       let lastUndoScope = "inventory";
       const undoSettingsButton = document.getElementById("undoSettings");
       const settingsStatus = document.getElementById("settingsStatus");
+      const appDialog = document.getElementById("appDialog");
+      let dialogQueue = Promise.resolve();
+      let settingsStatusTimeout;
       const settingsKey = "terraria_editor_settings";
       const settingsFormat = "terraria-inventory-settings";
       const columnIds = ["id", "img", "pt", "en", "qtd", "action"];
@@ -1512,6 +1997,43 @@
           ]),
         ),
       };
+
+      function notifySettings(message) {
+        clearTimeout(settingsStatusTimeout);
+        settingsStatus.textContent = message;
+        settingsStatusTimeout = setTimeout(() => {
+          settingsStatus.textContent = "";
+        }, 4000);
+      }
+
+      function showDialog(
+        title,
+        message,
+        { confirmLabel, danger = false } = {},
+      ) {
+        const result = dialogQueue.then(
+          () =>
+            new Promise((resolve) => {
+              const cancel = document.getElementById("dialogCancel");
+              const accept = document.getElementById("dialogAccept");
+              document.getElementById("dialogTitle").textContent = title;
+              document.getElementById("dialogMessage").textContent = message;
+              cancel.hidden = !confirmLabel;
+              accept.textContent = confirmLabel || "OK";
+              accept.toggleAttribute("data-danger", danger);
+              appDialog.returnValue = "cancel";
+              appDialog.addEventListener(
+                "close",
+                () => resolve(appDialog.returnValue === "accept"),
+                { once: true },
+              );
+              appDialog.showModal();
+              (confirmLabel ? cancel : accept).focus();
+            }),
+        );
+        dialogQueue = result;
+        return result;
+      }
 
       async function loadExternalDatabase() {
         try {
@@ -1568,7 +2090,8 @@
 
       function rememberSettingsChange(control) {
         const current = settingsHistorySnapshot();
-        if (JSON.stringify(current) === JSON.stringify(lastSettingsState)) return;
+        if (JSON.stringify(current) === JSON.stringify(lastSettingsState))
+          return;
         if (!control || settingsEditControl !== control) {
           settingsHistory.push(lastSettingsState);
           if (settingsHistory.length > 40) settingsHistory.shift();
@@ -1594,7 +2117,7 @@
         lastSettingsState = settingsHistorySnapshot();
         saveSettingsToStorage();
         undoSettingsButton.disabled = settingsHistory.length === 0;
-        settingsStatus.textContent = "Ajuste desfeito.";
+        notifySettings("Ajuste desfeito.");
       }
 
       function applySettings(settings = {}) {
@@ -1628,9 +2151,15 @@
           }
         };
         applyFields(settingsFields, settings);
-        if (typeof settings.showListTitle !== "boolean" && settings.hideListTitles === true)
+        if (
+          typeof settings.showListTitle !== "boolean" &&
+          settings.hideListTitles === true
+        )
           document.getElementById("showListTitle").checked = false;
-        if (typeof settings.showListNumber !== "boolean" && settings.listNumberPosition === "hidden")
+        if (
+          typeof settings.showListNumber !== "boolean" &&
+          settings.listNumberPosition === "hidden"
+        )
           document.getElementById("showListNumber").checked = false;
         for (const [key, fields] of Object.entries(settingsGroups))
           applyFields(fields, settings[key]);
@@ -1654,30 +2183,35 @@
       }
 
       function applyWidthConfiguration() {
-        const width = document.getElementById("tableWidthInput").value || 1000;
-        tablesArea.style.maxWidth = width + "px";
+        const input = document.getElementById("tableWidthInput");
+        const width = Math.max(
+          Number(input.min),
+          Number(input.value) || Number(input.defaultValue),
+        );
+        tablesArea.style.setProperty("--requested-table-width", `${width}px`);
+        tablesArea.style.maxWidth = `${width}px`;
         scheduleTableLayout();
       }
 
       function applyRadiusConfiguration() {
         const input = document.getElementById("tableRadiusInput");
-        const radius = Math.min(Number(input.max), Math.max(0, Number(input.value || input.defaultValue)));
+        const radius = Math.min(
+          Number(input.max),
+          Math.max(0, Number(input.value || input.defaultValue)),
+        );
         tablesArea.style.setProperty("--table-radius", `${radius}px`);
       }
 
       function applyFontConfiguration() {
         const input = document.getElementById("fontSizeInput");
         const size = input.value || input.defaultValue;
-        document.documentElement.style.setProperty(
-          "--table-font-size",
-          size + "px",
-        );
+        tablesArea.style.setProperty("--table-font-size", size + "px");
         scheduleTableLayout();
       }
       function applyIconSizeConfiguration() {
         const input = document.getElementById("iconSizeInput");
         const size = input.value || input.defaultValue;
-        document.documentElement.style.setProperty("--icon-size", size);
+        tablesArea.style.setProperty("--icon-size", size);
         scheduleTableLayout();
       }
 
@@ -1693,25 +2227,40 @@
         const rows = tablesArea.querySelectorAll("tbody tr");
         if (!rows.length) return;
 
+        const textByColumn = {
+          id: "th.col-id, td.col-id",
+          img: "th.col-img",
+          name: "th.col-name, .name-pt, .name-en",
+          qtd: "th.col-qtd, td.col-qtd",
+          action: "th.col-action",
+          title: ".table-title",
+        };
         const range = document.createRange();
-        let quantityWidth = 96;
-        for (const cell of tablesArea.querySelectorAll(
-          "th.col-qtd, td.col-qtd",
-        )) {
-          if (!cell.getClientRects().length) continue;
-          range.selectNodeContents(cell);
-          const style = getComputedStyle(cell);
-          const padding =
-            parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-          quantityWidth = Math.max(
-            quantityWidth,
-            Math.ceil(range.getBoundingClientRect().width + padding + 1),
+        const widths = Object.entries(textByColumn).map(
+          ([column, selector]) => {
+            let width = 0;
+            for (const element of tablesArea.querySelectorAll(selector)) {
+              if (!element.getClientRects().length) continue;
+              range.selectNodeContents(element);
+              const style = getComputedStyle(
+                element.closest("td, th") || element,
+              );
+              const padding =
+                parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+              width = Math.max(
+                width,
+                range.getBoundingClientRect().width + padding + 1,
+              );
+            }
+            return [column, Math.ceil(width)];
+          },
+        );
+        for (const [column, width] of widths) {
+          tablesArea.style.setProperty(
+            `--measured-${column}-width`,
+            `${width}px`,
           );
         }
-        tablesArea.style.setProperty(
-          "--measured-quantity-width",
-          quantityWidth + "px",
-        );
 
         tablesArea.style.removeProperty("--item-row-height");
         let rowHeight = 0;
@@ -1750,7 +2299,7 @@
       }
 
       function applyTheme() {
-        const theme = document.documentElement.style;
+        const theme = tablesArea.style;
         for (const [id, variables] of Object.entries(themeVariables)) {
           const input = document.getElementById(id);
           variables.forEach((variable) =>
@@ -1780,7 +2329,8 @@
         scheduleTableLayout();
         tablesArea.querySelectorAll(".table-title").forEach((title, index) => {
           const number = numberFormat.replaceAll("{n}", index + 1);
-          const parts = position === "before" ? [number, baseTitle] : [baseTitle, number];
+          const parts =
+            position === "before" ? [number, baseTitle] : [baseTitle, number];
           title.textContent = parts.filter(Boolean).join(" ");
           title.hidden = !title.textContent;
         });
@@ -1845,8 +2395,9 @@
             return;
           }
         }
-        alert(
-          "Item exato não encontrado. Digite e selecione na lista suspensa.",
+        showDialog(
+          "Item não encontrado",
+          "Digite o nome ou o ID e selecione um item nas sugestões.",
         );
       }
 
@@ -1913,7 +2464,10 @@
 
       function exportToJson() {
         if (loadedItemsRaw.length === 0) {
-          alert("O inventário está vazio!");
+          showDialog(
+            "Inventário vazio",
+            "Adicione ou importe itens antes de exportar o JSON.",
+          );
           return;
         }
 
@@ -1967,11 +2521,17 @@
         const importId = ++inventoryImportId;
 
         try {
-          const [contents] = await Promise.all([file.text(), inventoryCatalogReady]);
+          const [contents] = await Promise.all([
+            file.text(),
+            inventoryCatalogReady,
+          ]);
           if (importId !== inventoryImportId) return;
           const data = JSON.parse(contents);
           if (!Array.isArray(data?.items)) {
-            alert("Formato de inventário inválido.");
+            showDialog(
+              "Formato de inventário inválido",
+              "Escolha um arquivo JSON com a lista de itens do inventário.",
+            );
             return;
           }
 
@@ -1996,7 +2556,11 @@
           updateUndoButtonUI();
           buildSegmentedTables();
         } catch {
-          if (importId === inventoryImportId) alert("Erro ao ler o arquivo de inventário.");
+          if (importId === inventoryImportId)
+            showDialog(
+              "Erro ao importar inventário",
+              "O arquivo selecionado não pôde ser lido.",
+            );
         }
       });
 
@@ -2028,7 +2592,9 @@
         const filteredItemsCount = filteredItems.length;
         emptyInventory.hidden = totalItemsCount > 0;
         exportJsonButton.disabled = totalItemsCount === 0;
-        printButton.disabled = filteredItemsCount === 0 || printButton.hasAttribute("aria-busy");
+        clearTableButton.disabled = totalItemsCount === 0;
+        printButton.disabled =
+          filteredItemsCount === 0 || printButton.hasAttribute("aria-busy");
         document.getElementById("itemCounterDisplay").innerText =
           `Exibindo ${filteredItemsCount} de ${totalItemsCount} itens`;
 
@@ -2174,11 +2740,23 @@
       }
 
       window.addEventListener("keydown", function (e) {
-        if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "z") return;
-        if (settingsForm.contains(e.target) || (e.target === document.body && lastUndoScope === "settings")) {
+        if (
+          appDialog.open ||
+          !(e.ctrlKey || e.metaKey) ||
+          e.altKey ||
+          e.shiftKey ||
+          e.key.toLowerCase() !== "z"
+        )
+          return;
+        if (
+          settingsForm.contains(e.target) ||
+          (e.target === document.body && lastUndoScope === "settings")
+        ) {
           e.preventDefault();
           undoSettingsChange();
-        } else if (!e.target.closest?.("input, textarea, [contenteditable=true]")) {
+        } else if (
+          !e.target.closest?.("input, textarea, [contenteditable=true]")
+        ) {
           e.preventDefault();
           undoAction();
         }
@@ -2276,19 +2854,26 @@
         event.preventDefault(),
       );
 
-      settingsForm.addEventListener("input", (event) => rememberSettingsChange(event.target));
+      settingsForm.addEventListener("input", (event) =>
+        rememberSettingsChange(event.target),
+      );
       settingsForm.addEventListener("change", (event) => {
-        if (event.target !== document.getElementById("settingsFile")) rememberSettingsChange(event.target);
+        if (event.target !== document.getElementById("settingsFile"))
+          rememberSettingsChange(event.target);
         settingsEditControl = null;
       });
-      settingsForm.addEventListener("focusout", () => { settingsEditControl = null; });
+      settingsForm.addEventListener("focusout", () => {
+        settingsEditControl = null;
+      });
       undoSettingsButton.addEventListener("click", undoSettingsChange);
 
       const settingsToggle = document.getElementById("settingsToggle");
       settingsToggle.addEventListener("click", () => {
         const collapsed = settingsForm.classList.toggle("settings-collapsed");
         settingsToggle.setAttribute("aria-expanded", String(!collapsed));
-        settingsToggle.textContent = collapsed ? "Mostrar configurações" : "Ocultar configurações";
+        settingsToggle.textContent = collapsed
+          ? "Mostrar configurações"
+          : "Ocultar configurações";
       });
 
       document.getElementById("saveSettings").addEventListener("click", () => {
@@ -2303,7 +2888,7 @@
           encodeURIComponent(JSON.stringify(data, null, 2));
         link.download = "terraria-configuracoes.json";
         link.click();
-        settingsStatus.textContent = "Download das configurações iniciado.";
+        notifySettings("Download das configurações iniciado.");
       });
 
       const settingsFile = document.getElementById("settingsFile");
@@ -2326,23 +2911,50 @@
           )
             throw new Error();
         } catch {
-          settingsStatus.textContent =
-            "Arquivo incompatível. Escolha um JSON gerado em Salvar configurações.";
+          showDialog(
+            "Arquivo incompatível",
+            "Escolha um JSON gerado em Salvar configurações.",
+          );
           return;
         }
         applySettings(data.settings);
         rememberSettingsChange(null);
         buildSegmentedTables();
         saveSettingsToStorage();
-        settingsStatus.textContent = "Configurações carregadas.";
+        notifySettings("Configurações carregadas.");
       });
 
-      document.getElementById("resetSettings").addEventListener("click", () => {
-        applySettings();
-        rememberSettingsChange(null);
-        buildSegmentedTables();
-        saveSettingsToStorage();
-        settingsStatus.textContent = "Configurações restauradas para o padrão.";
+      settingsForm.querySelectorAll("[data-reset-tab]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const panel = button.closest('[role="tabpanel"]');
+          const label = document
+            .getElementById(panel.getAttribute("aria-labelledby"))
+            .textContent.trim();
+          const accepted = await showDialog(
+            `Restaurar aba ${label}?`,
+            "As configurações desta aba voltarão aos valores padrão.",
+            { confirmLabel: "Restaurar" },
+          );
+          if (!accepted) return;
+
+          const settings = readSettings();
+          const removePanelFields = (fields, values) => {
+            for (const [key, id] of Object.entries(fields)) {
+              if (panel.contains(document.getElementById(id)))
+                delete values[key];
+            }
+          };
+          removePanelFields(settingsFields, settings);
+          for (const [key, fields] of Object.entries(settingsGroups)) {
+            removePanelFields(fields, settings[key]);
+          }
+
+          applySettings(settings);
+          rememberSettingsChange(null);
+          buildSegmentedTables();
+          saveSettingsToStorage();
+          notifySettings(`Aba ${label} restaurada para o padrão.`);
+        });
       });
 
       document
@@ -2363,6 +2975,13 @@
         saveSettingsToStorage();
       });
 
+      document
+        .getElementById("hideTableHeaders")
+        .addEventListener("change", () => {
+          updateTitles();
+          saveSettingsToStorage();
+        });
+
       const themeOptions = document.getElementById("themeOptions");
       const colorEditor = document.getElementById("colorEditor");
       const colorPlane = document.getElementById("colorPlane");
@@ -2374,14 +2993,19 @@
 
       function normalizeColor(value) {
         let hex = value.trim().toLowerCase().replace(/^#/, "");
-        if (!/^(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/.test(hex)) return;
-        if (hex.length < 5) hex = [...hex].map((digit) => digit + digit).join("");
+        if (!/^(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/.test(hex))
+          return;
+        if (hex.length < 5)
+          hex = [...hex].map((digit) => digit + digit).join("");
         if (hex.length === 8 && hex.endsWith("ff")) hex = hex.slice(0, 6);
         return `#${hex}`;
       }
 
       function colorToHsv(hex) {
-        const [red, green, blue, alpha = 1] = hex.slice(1).match(/../g).map((byte) => parseInt(byte, 16) / 255);
+        const [red, green, blue, alpha = 1] = hex
+          .slice(1)
+          .match(/../g)
+          .map((byte) => parseInt(byte, 16) / 255);
         const value = Math.max(red, green, blue);
         const chroma = value - Math.min(red, green, blue);
         let hue = 0;
@@ -2390,16 +3014,28 @@
           else if (value === green) hue = 2 + (blue - red) / chroma;
           else hue = 4 + (red - green) / chroma;
         }
-        return { hue: (hue * 60 + 360) % 360, saturation: value ? chroma / value : 0, value, alpha };
+        return {
+          hue: (hue * 60 + 360) % 360,
+          saturation: value ? chroma / value : 0,
+          value,
+          alpha,
+        };
       }
 
       function hsvToColor({ hue, saturation, value, alpha }) {
-        const byte = (fraction) => Math.round(fraction * 255).toString(16).padStart(2, "0");
+        const byte = (fraction) =>
+          Math.round(fraction * 255)
+            .toString(16)
+            .padStart(2, "0");
         const channel = (offset) => {
           const step = (offset + hue / 60) % 6;
-          return byte(value * (1 - saturation * Math.max(0, Math.min(step, 4 - step, 1))));
+          return byte(
+            value * (1 - saturation * Math.max(0, Math.min(step, 4 - step, 1))),
+          );
         };
-        return normalizeColor(`#${channel(5)}${channel(3)}${channel(1)}${byte(alpha)}`);
+        return normalizeColor(
+          `#${channel(5)}${channel(3)}${channel(1)}${byte(alpha)}`,
+        );
       }
 
       function updateColorEditor() {
@@ -2407,11 +3043,15 @@
         hueInput.value = Math.min(359, Math.round(hue));
         alphaInput.value = Math.round(alpha * 100);
         document.getElementById("colorHueValue").value = `${hueInput.value}°`;
-        document.getElementById("colorAlphaValue").value = `${alphaInput.value}%`;
+        document.getElementById("colorAlphaValue").value =
+          `${alphaInput.value}%`;
         colorPlane.style.setProperty("--picker-hue", hue);
         colorMarker.style.left = `${saturation * 100}%`;
         colorMarker.style.top = `${(1 - value) * 100}%`;
-        alphaInput.style.setProperty("--alpha-color", activeColor.picker.value.slice(0, 7));
+        alphaInput.style.setProperty(
+          "--alpha-color",
+          activeColor.picker.value.slice(0, 7),
+        );
       }
 
       const colorFields = Object.keys(themeVariables).map((id) => {
@@ -2451,7 +3091,9 @@
           pickerColor = colorToHsv(picker.value);
           updateColorEditor();
           colorPlane.focus({ preventScroll: true });
-          const overflow = colorEditor.getBoundingClientRect().bottom - settingsForm.getBoundingClientRect().bottom;
+          const overflow =
+            colorEditor.getBoundingClientRect().bottom -
+            settingsForm.getBoundingClientRect().bottom;
           if (overflow > 0) settingsForm.scrollTop += overflow + 8;
         });
         hex.addEventListener("input", () => {
@@ -2464,12 +3106,15 @@
             updateColorEditor();
           }
         });
-        hex.addEventListener("blur", () => { hex.value = picker.value; });
+        hex.addEventListener("blur", () => {
+          hex.value = picker.value;
+        });
         return field;
       });
 
       function closeColorEditor() {
-        if (activeColor) activeColor.swatch.setAttribute("aria-expanded", "false");
+        if (activeColor)
+          activeColor.swatch.setAttribute("aria-expanded", "false");
         colorEditor.hidden = true;
       }
 
@@ -2493,12 +3138,18 @@
         picker.dispatchEvent(new Event("input", { bubbles: true }));
       }
 
-      function clampColorChannel(value) { return Math.max(0, Math.min(1, value)); }
+      function clampColorChannel(value) {
+        return Math.max(0, Math.min(1, value));
+      }
 
       function pickColorAt(event) {
         const { left, top, width, height } = colorPlane.getBoundingClientRect();
-        pickerColor.saturation = clampColorChannel((event.clientX - left) / width);
-        pickerColor.value = clampColorChannel(1 - (event.clientY - top) / height);
+        pickerColor.saturation = clampColorChannel(
+          (event.clientX - left) / width,
+        );
+        pickerColor.value = clampColorChannel(
+          1 - (event.clientY - top) / height,
+        );
         emitPickedColor();
       }
 
@@ -2511,14 +3162,23 @@
       colorPlane.addEventListener("pointermove", (event) => {
         if (colorPlane.hasPointerCapture(event.pointerId)) pickColorAt(event);
       });
-      colorPlane.addEventListener("lostpointercapture", () => { settingsEditControl = null; });
+      colorPlane.addEventListener("lostpointercapture", () => {
+        settingsEditControl = null;
+      });
       colorPlane.addEventListener("keydown", (event) => {
-        const steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowDown: [0, -1], ArrowUp: [0, 1] };
+        const steps = {
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+          ArrowDown: [0, -1],
+          ArrowUp: [0, 1],
+        };
         if (!Object.hasOwn(steps, event.key)) return;
         event.preventDefault();
         const [s, v] = steps[event.key];
         const step = event.shiftKey ? 0.1 : 0.025;
-        pickerColor.saturation = clampColorChannel(pickerColor.saturation + s * step);
+        pickerColor.saturation = clampColorChannel(
+          pickerColor.saturation + s * step,
+        );
         pickerColor.value = clampColorChannel(pickerColor.value + v * step);
         emitPickedColor();
         settingsEditControl = null;
@@ -2572,10 +3232,12 @@
         applyFontConfiguration();
         saveSettingsToStorage();
       });
-      document.getElementById("tableRadiusInput").addEventListener("input", () => {
-        applyRadiusConfiguration();
-        saveSettingsToStorage();
-      });
+      document
+        .getElementById("tableRadiusInput")
+        .addEventListener("input", () => {
+          applyRadiusConfiguration();
+          saveSettingsToStorage();
+        });
       document.getElementById("iconSizeInput").addEventListener("input", () => {
         applyIconSizeConfiguration();
         saveSettingsToStorage();
@@ -2594,6 +3256,20 @@
           `Exibindo ${filteredItemsCount} de ${totalItemsCount} itens`;
       }
 
+      clearTableButton.addEventListener("click", async () => {
+        if (!loadedItemsRaw.length) return;
+        const accepted = await showDialog(
+          "Limpar tabela?",
+          "Todos os itens serão removidos da tabela. Você pode recuperá-los com Desfazer.",
+          { confirmLabel: "Limpar tabela", danger: true },
+        );
+        if (!accepted || !loadedItemsRaw.length) return;
+        inventoryImportId++;
+        saveHistoryState();
+        loadedItemsRaw = [];
+        buildSegmentedTables();
+      });
+
       function toggleFavorite(globalIndex) {
         saveHistoryState();
         loadedItemsRaw[globalIndex].isFavorited =
@@ -2603,13 +3279,19 @@
 
       async function downloadTablesImage() {
         if (loadedItemsRaw.length === 0) {
-          alert("O inventário está vazio!");
+          showDialog(
+            "Inventário vazio",
+            "Adicione ou importe itens antes de salvar a imagem.",
+          );
           return;
         }
 
         const frames = tablesArea.querySelectorAll(".table-frame");
         if (!frames.length) {
-          alert("Nenhum item corresponde ao filtro atual.");
+          showDialog(
+            "Nenhum item para exportar",
+            "Altere o filtro para exibir os itens que deseja salvar.",
+          );
           return;
         }
 
@@ -2634,9 +3316,8 @@
                 maxWidth: "none",
                 padding: "32px",
                 backgroundColor:
-                  document.documentElement.style.getPropertyValue(
-                    "--page-bg",
-                  ) || "transparent",
+                  tablesArea.style.getPropertyValue("--png-bg") ||
+                  "transparent",
                 boxSizing: "border-box",
               },
             });
@@ -2651,7 +3332,10 @@
           }
         } catch (error) {
           console.error("Erro ao exportar a imagem:", error);
-          alert("Erro ao exportar o PNG.");
+          showDialog(
+            "Erro ao exportar o PNG",
+            "Não foi possível gerar a imagem da tabela.",
+          );
         } finally {
           btn.innerText = oldText;
           btn.removeAttribute("aria-busy");
