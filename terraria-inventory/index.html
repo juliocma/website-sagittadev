@@ -786,6 +786,24 @@
         text-shadow: 1px 1px 0px var(--text-shadow);
       }
 
+      .stack-options {
+        width: 100%;
+        display: grid;
+        gap: 8px;
+        padding: 10px 12px;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+      .stack-options[hidden] { display:none; }
+      .stack-options label {
+        display: grid;
+        grid-template-columns: 90px minmax(50px,1fr) 52px;
+        gap: 6px;
+        align-items: center;
+      }
+      .stack-options input { width:100%; min-width:0; accent-color:var(--accent-color); }
+      .stack-options output { text-align:right; color:var(--accent-color); }
       .column-toggles .options-box {
         width: min(100%, 248px);
       }
@@ -1033,6 +1051,17 @@
         margin-bottom: 32px;
       }
 
+      .table-frame.two-columns {
+        min-width: calc(2 * var(--frame-inset) + max(var(--measured-title-width, 0px),
+          var(--list-gap, 18px) + 2 * (var(--id-column-width) + var(--icon-column-width) +
+          var(--name-column-min-width) + var(--quantity-column-width) + var(--action-column-width))));
+      }
+      .two-columns .item-lists {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: var(--list-gap, 18px);
+      }
       .table-wrapper {
         background-color: var(--container-bg);
         color: var(--text-color);
@@ -1186,12 +1215,70 @@
       }
 
       .icon-wrapper {
+        position: relative;
         width: calc(48px * var(--icon-size));
         height: calc(48px * var(--icon-size));
         display: flex;
         justify-content: center;
         align-items: center;
         margin: 0 auto;
+      }
+
+      .count-on-icon .icon-wrapper {
+        min-width: 46px;
+        min-height: 40px;
+      }
+      .count-on-icon .icon-wrapper .item-count {
+        position: absolute;
+        left: var(--count-x, 100%);
+        top: var(--count-y, 100%);
+        transform: translate(calc(0% - var(--count-x, 100%)), calc(0% - var(--count-y, 100%)));
+        min-width: 1ch;
+        z-index: 1;
+        font-size: var(--count-size, 21px);
+        line-height: 1.05;
+        color: #fff;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        text-shadow: -2px 0 #080b18, 2px 0 #080b18, 0 -2px #080b18, 0 2px #080b18,
+          -1.5px -1.5px #080b18, 1.5px -1.5px #080b18, -1.5px 1.5px #080b18, 1.5px 1.5px #080b18;
+      }
+      .hide-single .item-count.single:not(:focus) { opacity:0; }
+      .icon-wrapper .item-count:focus {
+        background: #10192f !important;
+        outline: 2px solid #91ecdf;
+      }
+      .item-cards table {
+        border-spacing: 0 8px;
+        background: transparent;
+      }
+      .item-cards .table-rounded-holder { border: 0; border-radius: 0; }
+      .item-cards tbody tr td {
+        background: #12192d;
+        border-block: 3px solid #44588d;
+        padding-block: 14px;
+        color: white;
+      }
+      .item-cards tbody tr:hover td { background: #192440; }
+      .item-cards tbody td.card-start {
+        border-left: 3px solid #44588d;
+        border-radius: 10px 0 0 10px;
+      }
+      .item-cards tbody td.card-end {
+        border-right: 3px solid #44588d;
+        border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px;
+      }
+      .item-cards .icon-wrapper {
+        background: #1e2a47;
+        box-shadow: 0 0 0 5px #1e2a47, 0 0 0 8px #405484;
+        border-radius: 2px;
+      }
+      .item-cards .primary-text { color: #fff; }
+      .item-cards .secondary-text { color: #aeb9ce; opacity: 1; font-style: normal; }
+      .item-cards td.col-img, .count-on-icon td.col-img { padding-inline: 15px; }
+      .item-cards:not(.hide-col-img), .count-on-icon {
+        --icon-column-width: max(80px, calc(48px * var(--icon-size) + 34px), var(--measured-img-width, 0px));
       }
 
       .item-sprite {
@@ -1541,6 +1628,34 @@
             </button>
             <div class="controls-row">
               <div class="column-toggles">
+                <label class="options-box" title="Requer as colunas de ícone e quantidade visíveis">
+                  <input type="checkbox" id="countOnIcon" />
+                  Quantidade sobre o ícone
+                </label>
+                <div id="stackOptions" class="stack-options" hidden>
+                  <label>Fonte<input id="countSize" type="range" min="10" max="48" value="21"><output></output></label>
+                  <label>Horizontal<input id="countX" type="range" min="0" max="100" value="100"><output></output></label>
+                  <label>Vertical<input id="countY" type="range" min="0" max="100" value="100"><output></output></label>
+                </div>
+                <label class="options-box" title="Clique no espaço da quantidade para editar o valor oculto">
+                  <input type="checkbox" id="hideSingle" />
+                  Ocultar quantidade 1
+                </label>
+                <label class="options-box">
+                  <input type="checkbox" id="twoColumns" />
+                  Duas colunas por lista
+                </label>
+                <div class="stack-options" id="gapOptions" hidden>
+                  <label for="listGap" style="display:block">Espaço entre colunas</label>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <input id="listGap" type="range" min="0" max="160" value="18" />
+                    <output for="listGap" style="min-width:56px"></output>
+                  </div>
+                </div>
+                <label class="options-box">
+                  <input type="checkbox" id="itemCards" />
+                  Estilo do cartão de item
+                </label>
                 <label class="options-box">
                   <input type="checkbox" id="hideTableHeaders" />
                   Ocultar nomes das colunas
@@ -1762,9 +1877,9 @@
           <span
             class="app-version"
             id="appVersion"
-            data-base-version="0.1.9"
+            data-base-version="0.1.11"
             title="Versão e revisão automática da página"
-            >v0.1.9</span
+            >v0.1.11</span
           >
         </footer>
       </div>
@@ -1977,6 +2092,14 @@
         shadowOpacity: "shadowOpacity",
         showFavCheck: "showFavCheck",
         invertLangCheck: "invertLangCheck",
+        countOnIcon: "countOnIcon",
+        countSize: "countSize",
+        countX: "countX",
+        countY: "countY",
+        hideSingle: "hideSingle",
+        twoColumns: "twoColumns",
+        listGap: "listGap",
+        itemCards: "itemCards",
         fontSizeInput: "fontSizeInput",
         iconSizeInput: "iconSizeInput",
       };
@@ -2168,6 +2291,7 @@
         applyRadiusConfiguration();
         applyFontConfiguration();
         applyIconSizeConfiguration();
+        applyCountOptions();
         applyTheme();
         updateTitles();
       }
@@ -2227,6 +2351,13 @@
         const rows = tablesArea.querySelectorAll("tbody tr");
         if (!rows.length) return;
 
+        for (const count of tablesArea.querySelectorAll(".item-count")) {
+          count.style.removeProperty("font-size");
+          if (!count.closest(".icon-wrapper") || !count.offsetWidth) continue;
+          const available = count.parentElement.clientWidth + 4;
+          if (count.offsetWidth > available)
+            count.style.fontSize = (parseFloat(getComputedStyle(count).fontSize) * available / count.offsetWidth) + "px";
+        }
         const textByColumn = {
           id: "th.col-id, td.col-id",
           img: "th.col-img",
@@ -2618,87 +2749,95 @@
           title.className = "table-title";
           wrapper.appendChild(title);
 
-          const tableHolder = document.createElement("div");
-          tableHolder.className = "table-rounded-holder";
+          const lists = document.createElement("div");
+          lists.className = "item-lists";
+          wrapper.appendChild(lists);
+          const split = document.getElementById("twoColumns").checked;
+          frame.classList.toggle("two-columns", split);
+          const perColumn = split ? Math.ceil(chunk.length / 2) : chunk.length;
+          for (let start = 0; start < chunk.length; start += perColumn) {
+            const tableHolder = document.createElement("div");
+            tableHolder.className = "table-rounded-holder";
 
-          const table = document.createElement("table");
-          table.innerHTML = `
-                <colgroup>
-                    <col class="col-id">
-                    <col class="col-img">
-                    <col class="col-name">
-                    <col class="col-qtd">
-                    <col class="col-action">
-                </colgroup>
-                <thead>
-                    <tr>
-                        <th class="col-id th-label-id text-right"></th>
-                        <th class="col-img th-label-img text-center"></th>
-                        <th class="col-name th-label-name"></th>
-                        <th class="col-qtd th-label-qtd text-right"></th>
-                        <th class="col-action th-label-action text-center"></th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            `;
+            const table = document.createElement("table");
+            table.innerHTML = `
+                  <colgroup>
+                      <col class="col-id">
+                      <col class="col-img">
+                      <col class="col-name">
+                      <col class="col-qtd">
+                      <col class="col-action">
+                  </colgroup>
+                  <thead>
+                      <tr>
+                          <th class="col-id th-label-id text-right"></th>
+                          <th class="col-img th-label-img text-center"></th>
+                          <th class="col-name th-label-name"></th>
+                          <th class="col-qtd th-label-qtd text-right"></th>
+                          <th class="col-action th-label-action text-center"></th>
+                      </tr>
+                  </thead>
+                  <tbody></tbody>
+              `;
 
-          const tbody = table.querySelector("tbody");
+            const tbody = table.querySelector("tbody");
 
-          chunk.forEach((item) => {
-            const globalIndex = loadedItemsRaw.indexOf(item);
-            let formattedCount = Number(item.count).toLocaleString("pt-BR");
+            chunk.slice(start, start + perColumn).forEach((item) => {
+              const globalIndex = loadedItemsRaw.indexOf(item);
+              let formattedCount = Number(item.count).toLocaleString("pt-BR");
 
-            if (item.count === "") formattedCount = "";
+              if (item.count === "") formattedCount = "";
 
-            let imageUrl = `sprites/Item_${item.id}.png`;
+              let imageUrl = `sprites/Item_${item.id}.png`;
 
-            const row = document.createElement("tr");
-            if (item.isFavorited) row.className = "favorited";
-            const isFav = item.isFavorited ? "active" : "";
-            const isFirst = globalIndex === 0;
-            const isLast = globalIndex === loadedItemsRaw.length - 1;
+              const row = document.createElement("tr");
+              if (item.isFavorited) row.className = "favorited";
+              const isFav = item.isFavorited ? "active" : "";
+              const isFirst = globalIndex === 0;
+              const isLast = globalIndex === loadedItemsRaw.length - 1;
 
-            const ptClass = invertLang ? "secondary-text" : "primary-text";
-            const enClass = invertLang ? "primary-text" : "secondary-text";
-            const starHtml = `<span class="star">★</span>`;
+              const ptClass = invertLang ? "secondary-text" : "primary-text";
+              const enClass = invertLang ? "primary-text" : "secondary-text";
+              const starHtml = `<span class="star">★</span>`;
 
-            const ptHtml = `<div class="name-pt ${ptClass}" contenteditable="true" data-field="name_ptbr" data-index="${globalIndex}">${!invertLang ? starHtml : ""}${item.name_ptbr}</div>`;
-            const enHtml = `<div class="name-en ${enClass}" contenteditable="true" data-field="name_eng" data-index="${globalIndex}">${invertLang ? starHtml : ""}${item.name_eng}</div>`;
+              const ptHtml = `<div class="name-pt ${ptClass}" contenteditable="true" data-field="name_ptbr" data-index="${globalIndex}">${!invertLang ? starHtml : ""}${item.name_ptbr}</div>`;
+              const enHtml = `<div class="name-en ${enClass}" contenteditable="true" data-field="name_eng" data-index="${globalIndex}">${invertLang ? starHtml : ""}${item.name_eng}</div>`;
 
-            row.innerHTML = `
-                    <td class="col-id text-right" contenteditable="true" data-field="id" data-index="${globalIndex}"><span class="id-badge">${item.id}</span></td>
-                    <td class="col-img text-center">
-                        ${
-                          item.name_eng !== "Unknown Item"
-                            ? `
-                        <div class="icon-wrapper">
-                            <img class="item-sprite" src="${imageUrl}" alt="${item.name_eng}" onerror="this.parentElement.style.display='none';">
-                        </div>`
-                            : ""
-                        }
-                    </td>
-                    <td class="col-name">
-                        <div class="col-name-container">
-                            ${invertLang ? enHtml + ptHtml : ptHtml + enHtml}
-                        </div>
-                    </td>
-                    <td class="col-qtd text-right" contenteditable="true" data-field="count" data-index="${globalIndex}">${formattedCount}</td>
-                    <td class="col-action text-center">
-                        <div class="col-action-container text-center">
-                            <span class="star-btn ${isFav}" onclick="toggleFavorite(${globalIndex})" title="Favoritar">★</span>
-                            <span class="delete-btn" onclick="removeItemFromInventory(${globalIndex})" title="Remover">×</span>
-                            <div class="col-action-order">
-                                <button class="move-btn" onclick="moveItemUp(${globalIndex})" ${isFirst ? "disabled" : ""} title="Subir">▲</button>
-                                <button class="move-btn" onclick="moveItemDown(${globalIndex})" ${isLast ? "disabled" : ""} title="Descer">▼</button>
-                            </div>
-                        </div>
-                    </td>
-                `;
-            tbody.appendChild(row);
-          });
+              row.innerHTML = `
+                      <td class="col-id text-right" contenteditable="true" data-field="id" data-index="${globalIndex}"><span class="id-badge">${item.id}</span></td>
+                      <td class="col-img text-center">
+                          ${
+                            item.name_eng !== "Unknown Item"
+                              ? `
+                          <div class="icon-wrapper">
+                              <img class="item-sprite" src="${imageUrl}" alt="${item.name_eng}" onerror="this.style.display='none';">
+                          </div>`
+                              : ""
+                          }
+                      </td>
+                      <td class="col-name">
+                          <div class="col-name-container">
+                              ${invertLang ? enHtml + ptHtml : ptHtml + enHtml}
+                          </div>
+                      </td>
+                      <td class="col-qtd text-right"><span class="item-count" contenteditable="true" aria-label="Quantidade" data-field="count" data-index="${globalIndex}">${formattedCount}</span></td>
+                      <td class="col-action text-center">
+                          <div class="col-action-container text-center">
+                              <span class="star-btn ${isFav}" onclick="toggleFavorite(${globalIndex})" title="Favoritar">★</span>
+                              <span class="delete-btn" onclick="removeItemFromInventory(${globalIndex})" title="Remover">×</span>
+                              <div class="col-action-order">
+                                  <button class="move-btn" onclick="moveItemUp(${globalIndex})" ${isFirst ? "disabled" : ""} title="Subir">▲</button>
+                                  <button class="move-btn" onclick="moveItemDown(${globalIndex})" ${isLast ? "disabled" : ""} title="Descer">▼</button>
+                              </div>
+                          </div>
+                      </td>
+                  `;
+              tbody.appendChild(row);
+            });
 
-          tableHolder.appendChild(table);
-          wrapper.appendChild(tableHolder);
+            tableHolder.appendChild(table);
+            lists.appendChild(tableHolder);
+          }
           frame.appendChild(wrapper);
           container.appendChild(frame);
         }
@@ -2709,6 +2848,22 @@
         attachEditEvents();
         applyWidthConfiguration();
         applyFontConfiguration();
+      }
+
+      function applyCountOptions() {
+        for (const [id, property, unit] of [
+          ["countSize", "--count-size", "px"],
+          ["countX", "--count-x", "%"],
+          ["countY", "--count-y", "%"],
+          ["listGap", "--list-gap", "px"],
+        ]) {
+          const input = document.getElementById(id);
+          tablesArea.style.setProperty(property, input.value + unit);
+          input.nextElementSibling.value = input.value + unit;
+        }
+        document.getElementById("gapOptions").hidden = !document.getElementById("twoColumns").checked;
+        tablesArea.classList.toggle("hide-single", document.getElementById("hideSingle").checked);
+        scheduleTableLayout();
       }
 
       function updateColumnVisibility() {
@@ -2729,6 +2884,33 @@
             }
           }
         });
+        const overlay = document.getElementById("countOnIcon").checked &&
+          !target.classList.contains("hide-col-img") &&
+          document.getElementById("colQtdCheck").checked;
+        target.classList.toggle("count-on-icon", overlay);
+        document.getElementById("stackOptions").hidden = !overlay;
+        applyCountOptions();
+        if (overlay) target.classList.add("hide-col-qtd");
+        target.classList.toggle("item-cards", document.getElementById("itemCards").checked);
+        for (const row of target.querySelectorAll("tbody tr")) {
+          const count = row.querySelector(".item-count");
+          count.classList.toggle("single", Number(loadedItemsRaw[count.dataset.index].count) === 1);
+          const slot = row.querySelector(".col-img");
+          let icon = slot.querySelector(".icon-wrapper");
+          if (overlay && !icon) {
+            icon = document.createElement("div");
+            icon.className = "icon-wrapper";
+            slot.appendChild(icon);
+          }
+          const parent = overlay ? icon : row.querySelector(".col-qtd");
+          if (count.parentElement !== parent) parent.appendChild(count);
+          const visible = [...row.cells].filter(cell => {
+            cell.classList.remove("card-start", "card-end");
+            return !target.classList.contains("hide-" + cell.classList[0]);
+          });
+          visible[0]?.classList.add("card-start");
+          visible.at(-1)?.classList.add("card-end");
+        }
         scheduleTableLayout();
         saveSettingsToStorage();
       }
@@ -2784,6 +2966,10 @@
                 loadedItemsRaw[index][field];
             }
 
+            if (field === "count") {
+              this.textContent = Number(newValue).toLocaleString("pt-BR");
+              this.classList.toggle("single", Number(newValue) === 1);
+            }
             if (loadedItemsRaw[index][field] !== newValue) {
               saveHistoryState();
 
@@ -2958,7 +3144,7 @@
       });
 
       document
-        .querySelectorAll(".column-toggles input[data-col]")
+        .querySelectorAll(".column-toggles input[data-col], #countOnIcon, #itemCards")
         .forEach((checkbox) => {
           checkbox.addEventListener("change", updateColumnVisibility);
         });
@@ -3208,6 +3394,17 @@
           buildSegmentedTables();
           saveSettingsToStorage();
         });
+      document.querySelectorAll("#stackOptions input, #hideSingle, #listGap").forEach(input => {
+        input.addEventListener("input", () => {
+          applyCountOptions();
+          saveSettingsToStorage();
+        });
+      });
+      document.getElementById("twoColumns").addEventListener("change", () => {
+        applyCountOptions();
+        buildSegmentedTables();
+        saveSettingsToStorage();
+      });
       document.getElementById("itemsPerBlock").addEventListener("input", () => {
         buildSegmentedTables();
         saveSettingsToStorage();
