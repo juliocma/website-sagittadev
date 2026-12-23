@@ -28,7 +28,7 @@ A renderização pode variar entre sistemas pelo uso das fontes alternativas.
 ## Publicar no GitHub Pages
 
 1. Crie um repositório no GitHub (ex.: `gerador-texto`).
-2. Envie `index.html`, `style.css`, `app.js`, `.nojekyll` e a pasta `fonts/` para a raiz da branch `main`. Antes de publicar, confirme a licença de redistribuição e uso web da Andy.
+2. Envie `index.html`, `style.css`, `app.js`, `favicon.ico`, `favicon.png`, `.nojekyll` e a pasta `fonts/` para a raiz da branch `main`. Antes de publicar, confirme a licença de redistribuição e uso web da Andy.
 3. Em **Settings > Pages**, selecione **Deploy from a branch**.
 4. Selecione a branch `main` e a pasta `/ (root)`. Salve.
 5. Após a publicação, abra a URL mostrada em GitHub Pages.
