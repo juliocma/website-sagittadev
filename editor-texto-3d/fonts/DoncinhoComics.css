@@ -1,0 +1,17 @@
+@font-face {
+  font-family: "Doncinho Comics";
+  src: url("./DoncinhoComics.woff2?v=3") format("woff2"),
+       url("./DoncinhoComics.ttf?v=3") format("truetype"),
+       url("./DoncinhoComics.otf?v=3") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.titulo-doncinho-comics {
+  font-family: "Doncinho Comics", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-kerning: normal;
+  font-synthesis: none;
+  line-height: 1.26;
+}
